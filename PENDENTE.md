@@ -5,7 +5,8 @@
 - [ ] Configurar no Render EPAY_SECRET_KEY (chave sk_ nova) e EPAY_WEBHOOK_SECRET (segredo whsec_ novo), sem os colocar no GitHub nem em mensagens.
 - [ ] O utilizador ainda está a carregar os PDFs; não tornar o repositório privado antes de receber a confirmação dele. Depois dos uploads, migrar os PDFs para armazenamento privado persistente e alterar a visibilidade do repositório conforme autorização do utilizador.
 - [ ] A base PostgreSQL actual é gratuita e temporária: migrar para plano persistente ou fazer backup/migração antes de 28-01-2027.
-- [ ] Configurar armazenamento privado persistente para PDFs; o serviço Free não oferece disco persistente.
+- [x] Implementar adaptador de armazenamento privado S3-compatible no backend; em produção, não permite fallback silencioso para disco efémero.
+- [ ] Criar/configurar bucket privado S3-compatible (ou disco persistente pago) e preencher `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` e `S3_REGION` no backend.
 - [ ] Confirmar quais dos quatro livros já carregados serão gratuitos e quais farão parte do pacote pago; obter títulos/descrições finais dos 32 livros.
 - [ ] O utilizador continuará a enviar os restantes PDFs; associar cada ficheiro ao título correcto sem expor ficheiros pagos.
 
@@ -36,7 +37,8 @@
 - [ ] Verificar no Render que `EPAY_SECRET_KEY` começa por `sk_live_` ou `sk_test_`; não pode ser `pk_live_`.
 - [ ] Criar e configurar um novo `EPAY_WEBHOOK_SECRET` (`whsec_`) se for usado o webhook geral; o segredo anterior foi revogado.
 - [ ] Testar proxy, autenticação, catálogo, conta, checkout e downloads ponta a ponta.
-- [ ] Configurar armazenamento privado persistente para PDFs; Render Free não tem disco persistente.
+- [x] Criar adaptador de armazenamento privado S3-compatible no backend.
+- [ ] Configurar credenciais e bucket privado S3-compatible; Render Free não tem disco persistente.
 
 ## Estado
 Código-base implementado no GitHub. Frontend e backend estão separados e os dois serviços já fizeram deploy LIVE; o redeploy após limpeza das variáveis do frontend ainda está em curso. A plataforma não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O utilizador mantém o repositório público enquanto termina os uploads; não alterar a visibilidade sem autorização.
