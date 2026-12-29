@@ -18,7 +18,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: BACKEND_URL
-        value: https://biblioteca-api.onrender.com
+        value: https://biblioteca-api-hl51.onrender.com
 
   # BACKEND: APIs, autenticação, PostgreSQL, ePay e downloads protegidos.
   - type: web
