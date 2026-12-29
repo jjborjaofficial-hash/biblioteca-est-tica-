@@ -7,17 +7,64 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [books, user] = await Promise.all([getCatalogue(), currentUser()]);
   const free = books.filter(book => book.isFree);
+  const paid = books.filter(book => !book.isFree);
   return <>
-    <nav><strong>Biblioteca Digital</strong><Link href="/catalogo">Catálogo</Link>{user ? <Link href="/conta">A minha conta</Link> : <><Link href="/entrar">Entrar</Link><Link href="/registar">Criar conta</Link></>}</nav>
+    <nav>
+      <strong>📚 Biblioteca Digital</strong>
+      <Link href="/catalogo">Explorar catálogo</Link>
+      {user ? <Link href="/conta">A minha conta</Link> : <><Link href="/entrar">Entrar</Link><Link href="/registar">Criar conta</Link></>}
+    </nav>
     <main>
-      <section>
-        <h1>Uma biblioteca digital, acessível onde estiveres.</h1>
-        <p>Consulta gratuitamente dois livros e, se quiseres a colecção completa, adquire o pacote de livros por pagamento único.</p>
-        <p><strong>Pacote completo: {BUNDLE_PRICE_MZN} MT</strong></p>
-        <p><Link href="/catalogo">Ver catálogo e condições</Link></p>
+      <section className="hero">
+        <div>
+          <span className="eyebrow">Conhecimento ao teu alcance</span>
+          <h1>Abre um livro. Descobre um mundo novo.</h1>
+          <p>Encontra ideias, aprende ao teu ritmo e leva a tua biblioteca contigo. Começa com livros gratuitos ou desbloqueia a colecção completa num único pagamento.</p>
+          <div className="hero-actions">
+            <Link className="button" href="/catalogo">Explorar os livros <span aria-hidden="true">→</span></Link>
+            {!user && <Link className="button-secondary" href="/registar">Criar conta grátis</Link>}
+          </div>
+        </div>
+        <div className="hero-art" aria-hidden="true"><div className="book-stack"><span/><span/><span/></div></div>
       </section>
-      <section><h2>Livros gratuitos</h2><div className="book-list">{free.map(book => <article className="book" key={book.id}><h3>{book.title}</h3><p>{book.description || "Acesso gratuito após criar conta."}</p><Link href={`/livro/${book.slug}`}>Consultar livro</Link></article>)}</div></section>
-      <section><h2>Como funciona</h2><ol><li>Cria uma conta com nome, telefone e palavra-passe.</li><li>Consulta os dois livros gratuitos ou escolhe o pacote completo.</li><li>Depois da confirmação do pagamento, acede aos livros pagos.</li><li>Cada livro permite até três downloads por conta.</li></ol></section>
+
+      <div className="stats-row">
+        <div className="stat"><strong>{free.length}</strong><span>livros gratuitos</span></div>
+        <div className="stat"><strong>{paid.length}</strong><span>livros no pacote completo</span></div>
+        <div className="stat"><strong>3×</strong><span>downloads por cada PDF</span></div>
+      </div>
+
+      <section>
+        <div className="section-heading"><div><h2>Começa sem pagar</h2><p>Cria a tua conta e explora os livros gratuitos.</p></div><Link href="/catalogo">Ver catálogo completo →</Link></div>
+        <div className="book-list">{free.slice(0, 2).map((book, index) => <article className="book" key={book.id}>
+          <div className="book-cover">Leitura livre · 0{index + 1}</div>
+          <h3>{book.title}</h3><p>{book.description || "Um livro disponível gratuitamente na tua biblioteca."}</p>
+          <div className="book-meta"><span className="pill">Gratuito</span><Link href={`/livro/${book.slug}`}>Abrir livro →</Link></div>
+        </article>)}</div>
+      </section>
+
+      <section className="panel">
+        <div className="section-heading"><div><span className="price-tag">Uma compra · 30 livros</span><h2>Desbloqueia a colecção completa</h2><p>Um único pagamento dá-te acesso a todos os 30 PDFs do pacote.</p></div></div>
+        <div className="feature-grid">
+          <div className="feature"><div className="feature-icon">📚</div><h3>30 livros incluídos</h3><p>Escolhe livremente qualquer livro do catálogo pago.</p></div>
+          <div className="feature"><div className="feature-icon">⬇️</div><h3>3 downloads por PDF</h3><p>Cada livro tem o seu próprio limite, independente dos restantes.</p></div>
+          <div className="feature"><div className="feature-icon">🔐</div><h3>Acesso na tua conta</h3><p>Entra novamente a partir de outros dispositivos e consulta a tua colecção.</p></div>
+        </div>
+        <div className="hero-actions" style={{marginTop:24}}>
+          <Link className="button" href={user ? "/pagamento" : "/registar"}>Adquirir os 30 livros por {BUNDLE_PRICE_MZN} MT</Link>
+          <Link href="/catalogo">Ver os títulos incluídos</Link>
+        </div>
+      </section>
+
+      <section>
+        <h2>Como funciona</h2>
+        <div className="feature-grid">
+          <div className="feature"><div className="feature-icon">01</div><h3>Cria a tua conta</h3><p>Regista o teu nome, telefone e palavra-passe.</p></div>
+          <div className="feature"><div className="feature-icon">02</div><h3>Escolhe a colecção</h3><p>Experimenta os livros gratuitos ou compra o pacote de 30.</p></div>
+          <div className="feature"><div className="feature-icon">03</div><h3>Lê e descarrega</h3><p>Após a confirmação do pagamento, os 30 livros ficam desbloqueados.</p></div>
+        </div>
+      </section>
     </main>
+    <footer>Biblioteca Digital · Conhecimento para levar contigo.</footer>
   </>;
 }
