@@ -8,3 +8,5 @@ out
 .DS_Store
 coverage
 uploads
+private-books/
+livros/pdfs/
