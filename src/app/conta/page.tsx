@@ -5,10 +5,27 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 export default async function AccountPage() {
   const user=await currentUser(); if(!user) redirect("/entrar");
-  const [entitlements,orders]=await Promise.all([
+  const [entitlements,orders,free]=await Promise.all([
     prisma.entitlement.findMany({where:{userId:user.id},include:{book:true},orderBy:{book:{sortOrder:"asc"}}}),
-    prisma.order.findMany({where:{userId:user.id},orderBy:{createdAt:"desc"},take:5})
+    prisma.order.findMany({where:{userId:user.id},orderBy:{createdAt:"desc"},take:5}),
+    prisma.book.findMany({where:{isFree:true,active:true},orderBy:{sortOrder:"asc"}})
   ]);
-  const free=await prisma.book.findMany({where:{isFree:true,active:true},orderBy:{sortOrder:"asc"}});
-  return <><nav><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link><form action="/api/auth/logout" method="post"><button>Terminar sessão</button></form></nav><main><h1>A minha conta</h1><p>{user.name} · {user.phone}</p><h2>Livros gratuitos</h2><ul>{free.map(b=><li key={b.id}><Link href={`/livro/${b.slug}`}>{b.title}</Link></li>)}</ul><h2>Livros adquiridos</h2>{entitlements.length? <ul>{entitlements.map(e=><li key={e.id}><Link href={`/livro/${e.book.slug}`}>{e.book.title}</Link></li>)}</ul>:<p>Ainda não tens o pacote completo. <Link href="/pagamento">Adquirir por 99 MT</Link>.</p>}<h2>Pagamentos</h2>{orders.length?<ul>{orders.map(o=><li key={o.id}>{o.reference} — {o.status==="PAID"?"Pago":o.status==="PENDING"?"Pendente":o.status}</li>)}</ul>:<p>Sem pagamentos registados.</p>}</main></>;
+  const paidBooks=entitlements.filter(item=>!item.book.isFree);
+  return <>
+    <nav><strong>📚 Biblioteca Digital</strong><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link><form action="/api/auth/logout" method="post"><button>Terminar sessão</button></form></nav>
+    <main>
+      <section className="panel">
+        <span className="eyebrow" style={{background:"#efedff",color:"#5146e5"}}>Área pessoal</span>
+        <h1>A tua biblioteca</h1><p>Bem-vindo(a), {user.name}. Aqui encontras os teus livros e o histórico de pagamentos.</p>
+      </section>
+      <section><div className="section-heading"><div><h2>Os teus livros gratuitos</h2><p>Disponíveis na tua conta.</p></div></div>
+        <div className="book-list">{free.map((book,index)=><article className="book" key={book.id}><div className="book-cover">Leitura livre · 0{index+1}</div><h3>{book.title}</h3><Link href={`/livro/${book.slug}`}>Abrir livro →</Link></article>)}</div>
+      </section>
+      <section><div className="section-heading"><div><h2>Pacote completo</h2><p>{paidBooks.length ? `${paidBooks.length} livros desbloqueados` : "Ainda não adquiriste o conjunto de 30 livros."}</p></div></div>
+        {paidBooks.length ? <div className="book-list">{paidBooks.map((item,index)=><article className="book" key={item.id}><div className="book-cover">Colecção · {String(index+1).padStart(2,"0")}</div><h3>{item.book.title}</h3><Link href={`/livro/${item.book.slug}`}>Ver downloads →</Link></article>)}</div> : <div className="panel"><p>Um pagamento de 99 MT desbloqueia os 30 PDFs. Cada livro tem até 3 downloads individuais.</p><Link className="button" href="/pagamento">Desbloquear os 30 livros · 99 MT</Link></div>}
+      </section>
+      <section className="panel"><h2>Histórico de pagamentos</h2>{orders.length ? <ul>{orders.map(order=><li key={order.id}>{order.reference} — {order.status==="PAID"?"Pago":order.status==="PENDING"?"Pendente":order.status}</li>)}</ul> : <p>Ainda não existem pagamentos registados.</p>}</section>
+    </main>
+    <footer>Biblioteca Digital · A tua leitura acompanha-te.</footer>
+  </>;
 }
