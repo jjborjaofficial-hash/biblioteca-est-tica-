@@ -171,3 +171,18 @@ nav .brand-lockup { margin-right:auto; }
 @media (prefers-reduced-motion:reduce) {
   *,*:before,*:after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+
+/* Account library: compact rows with a clear, real PDF download action. */
+.account-book-list { display:flex; flex-direction:column; gap:10px; }
+.account-book-row { display:flex; align-items:center; justify-content:space-between; gap:16px; min-width:0; padding:16px 18px; border:1px solid var(--line); border-radius:15px; background:#fff; box-shadow:0 5px 16px rgba(34,45,94,.035); }
+.account-book-info { min-width:0; flex:1; }
+.account-book-info h3 { margin:5px 0 3px; overflow-wrap:anywhere; font-size:1rem; }
+.account-book-info p { margin:2px 0 0; font-size:.82rem; }
+.account-book-type { display:inline-flex; color:#087b60; font-size:.68rem; font-weight:800; letter-spacing:.07em; }
+.account-book-type.paid { color:var(--primary); }
+.download-action { display:grid; place-items:center; flex:none; width:46px; height:46px; border:1px solid #dcdcff; border-radius:13px; color:var(--primary); background:#f6f5ff; transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
+.download-action svg { width:22px; height:22px; }
+.download-action:hover { color:#fff; background:var(--primary); transform:translateY(-2px); box-shadow:0 8px 18px rgba(81,70,229,.2); }
+.download-unavailable,.download-exhausted { flex:none; max-width:110px; color:var(--muted); font-size:.72rem; font-weight:700; text-align:right; }
+.download-exhausted { color:#b45309; }
+@media (max-width:520px) { .account-book-row { padding:13px; gap:10px; } .download-action { width:42px; height:42px; } }
