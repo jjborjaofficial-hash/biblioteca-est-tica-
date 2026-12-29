@@ -31,23 +31,23 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const remaining = Math.max(0, 3 - used);
 
   return <>
-    <nav><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link></nav>
+    <nav><strong>📚 Biblioteca Digital</strong><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link>{user && <Link href="/conta">A minha conta</Link>}</nav>
     <main>
-      <h1>{book.title}</h1>
-      <p>{book.description}</p>
-      {!user && <p>Para consultar ou descarregar, <Link href="/entrar">entra</Link> ou <Link href="/registar">cria uma conta</Link>.</p>}
-      {user && allowed && <>
-        <p>Este livro está disponível na tua conta.</p>
-        {book.fileKey
-          ? <>
-              <p>Downloads disponíveis: {remaining} de 3.</p>
-              {remaining > 0
-                ? <a href={`/api/downloads/${book.slug}`}>Descarregar PDF</a>
-                : <p>Atingiste o limite de downloads deste livro.</p>}
-            </>
-          : <p>O PDF deste livro ainda não foi disponibilizado.</p>}
-      </>}
-      {user && !allowed && <p>Este livro faz parte do pacote completo. <Link href="/pagamento">Adquirir por 99 MT</Link>.</p>}
+      <section className="panel">
+        <span className={book.isFree ? "pill" : "pill locked"}>{book.isFree ? "Livro gratuito" : "Parte do pacote de 30 livros"}</span>
+        <h1>{book.title}</h1>
+        <p>{book.description || "Um título da Biblioteca Digital, pronto para fazer parte da tua próxima leitura."}</p>
+        {!user && <p>Para consultar ou descarregar, <Link href="/entrar">entra</Link> ou <Link href="/registar">cria uma conta</Link>.</p>}
+        {user && allowed && <>
+          <p>Este livro está disponível na tua conta.</p>
+          {book.fileKey ? <>
+            <div className="notice">Já utilizaste {used} de 3 downloads deste PDF. Restam {remaining}.</div>
+            {remaining > 0 ? <a className="button" href={`/api/downloads/${book.slug}`}>Descarregar PDF ↓</a> : <p>Atingiste o limite de 3 downloads deste livro.</p>}
+          </> : <p>O PDF deste livro ainda não foi disponibilizado.</p>}
+        </>}
+        {user && !allowed && <div className="notice"><strong>Este título está incluído no pacote completo.</strong><p>Um único pagamento de 99 MT desbloqueia os 30 livros. Não precisas de comprar este PDF separadamente.</p><Link className="button" href="/pagamento">Desbloquear os 30 livros · 99 MT</Link></div>}
+        <p style={{marginTop:24}}><Link href="/catalogo">← Voltar ao catálogo</Link></p>
+      </section>
     </main>
   </>;
 }
