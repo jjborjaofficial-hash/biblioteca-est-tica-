@@ -29,3 +29,16 @@ Executar com `npm run build`.
 - Três downloads por livro, inclusive concorrência.
 - PDFs privados no armazenamento persistente.
 - Fluxo completo ponta a ponta.
+
+
+## Integração ePay — cobertura acrescentada
+- Pedido de checkout: endpoint, autenticação Bearer, montante MZN, referência, callback e Idempotency-Key.
+- Assinatura do callback individual com HMAC-SHA256 e rejeição de assinatura falsa.
+- Assinatura de webhook global whsec_ sobre timestamp + corpo bruto.
+- Rejeição de webhook fora da janela temporal de cinco minutos.
+- Rejeição de assinatura global incorrecta.
+
+## Configuração de produção
+- EPAY_SECRET_KEY contém apenas a chave sk_ da API.
+- EPAY_WEBHOOK_SECRET contém apenas o segredo whsec_ do webhook global.
+- Nunca reutilizar uma variável para os dois segredos.
