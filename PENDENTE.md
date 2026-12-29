@@ -36,9 +36,10 @@
 - [ ] Confirmar que o redeploy do frontend após a limpeza das variáveis terminou em LIVE.
 - [ ] Verificar no Render que `EPAY_SECRET_KEY` começa por `sk_live_` ou `sk_test_`; não pode ser `pk_live_`.
 - [ ] Criar e configurar um novo `EPAY_WEBHOOK_SECRET` (`whsec_`) se for usado o webhook geral; o segredo anterior foi revogado.
-- [ ] Testar proxy, autenticação, catálogo, conta, checkout e downloads ponta a ponta.
+- [ ] Testar proxy no navegador, autenticação, catálogo, conta, checkout e downloads ponta a ponta.
+- [ ] Investigar e corrigir com segurança as 6 vulnerabilidades reportadas pelo `npm install` no backend (1 moderada e 5 altas), identificando primeiro os pacotes afectados.
 - [x] Criar adaptador de armazenamento privado S3-compatible no backend.
 - [ ] Configurar credenciais e bucket privado S3-compatible; Render Free não tem disco persistente.
 
 ## Estado
-Código-base implementado no GitHub. Frontend e backend estão separados e os dois serviços já fizeram deploy LIVE; o redeploy após limpeza das variáveis do frontend ainda está em curso. A plataforma não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O utilizador mantém o repositório público enquanto termina os uploads; não alterar a visibilidade sem autorização.
+Código-base implementado no GitHub. Frontend e backend estão separados e os dois serviços fizeram deploy LIVE, incluindo a limpeza das variáveis do frontend e o adaptador de armazenamento privado. A plataforma não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O utilizador mantém o repositório público enquanto termina os uploads; não alterar a visibilidade sem autorização.
