@@ -19,3 +19,11 @@
 - Build de produção compilou e passou a verificação de tipos. Build mais recente com testes e auditoria npm está em execução.
 - Adicionados INSTRUCOES.md, MEMORIA.md, HISTORICO.md, PENDENTE.md, docs/DECISOES.md e docs/TESTES.md.
 - Não foram adicionados PDFs nem segredos ePay.
+
+
+## 2026-12-29 — endurecimento da integração ePay
+- Separada a autenticação da API (EPAY_SECRET_KEY) da assinatura de webhooks globais (EPAY_WEBHOOK_SECRET).
+- Adicionado suporte a callback individual X-EducavelPay-Signature e webhook global X-Epay-Signature com timestamp, HMAC-SHA256 e janela anti-replay de cinco minutos.
+- O processamento de eventos usa upsert idempotente e valida referência, ID da transacção, montante e moeda antes de conceder acesso.
+- Adicionado teste automatizado de assinatura do webhook global e exemplo da nova variável de ambiente.
+- Credenciais de produção partilhadas na conversa não foram gravadas nem configuradas; rotação obrigatória antes de activar cobranças reais.
