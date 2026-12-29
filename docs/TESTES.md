@@ -42,3 +42,13 @@ Executar com `npm run build`.
 - EPAY_SECRET_KEY contém apenas a chave sk_ da API.
 - EPAY_WEBHOOK_SECRET contém apenas o segredo whsec_ do webhook global.
 - Nunca reutilizar uma variável para os dois segredos.
+
+
+## Reconciliação de estado ePay
+- [x] Rota de servidor autenticada consulta GET /v1/payments/{id}; não confia em parâmetros de estado enviados pelo browser.
+- [x] Valida ID da transacção, referência externa, montante e moeda MZN.
+- [x] Estado paid actualiza encomenda e concede os 30 acessos dentro de transacção idempotente.
+- [x] Estados failed/cancelled actualizam apenas encomendas ainda pendentes; nunca rebaixam uma encomenda paga.
+- [x] Página da conta consulta automaticamente uma encomenda pendente após o retorno do checkout.
+- [ ] Testar em sandbox os quatro estados, falha de rede, resposta adulterada e repetição da consulta.
+- [ ] Confirmar deploy Render e testar rota com sessão autenticada e sem sessão.
