@@ -8,7 +8,7 @@ Aplicação web para vender uma colecção de livros digitais. Usa Next.js, Type
 - Conta por nome, telefone e palavra-passe.
 - Palavra-passe armazenada com hash bcrypt.
 - Pagamento ePay criado no servidor e confirmado por callback assinado.
-- Cada utilizador tem no máximo três downloads por livro.
+- Cada utilizador tem no máximo três downloads por livro, com contador independente e actualização atómica.
 - O acesso é verificado no servidor; PDFs não são servidos por URLs públicas.
 
 ## Desenvolvimento
@@ -16,10 +16,11 @@ Aplicação web para vender uma colecção de livros digitais. Usa Next.js, Type
 2. Instalar dependências: `npm install`.
 3. Aplicar migrações: `npx prisma migrate deploy`.
 4. Criar os livros-base: `npm run db:seed`.
-5. Executar: `npm run dev`.
+5. Executar testes: `npm test`.
+6. Executar localmente: `npm run dev`.
 
 ## Render
-Usar Node.js, comando de build `npm install && npx prisma generate && npm run build` e comando de arranque `npx prisma migrate deploy && prisma db seed && next start`. Configurar uma base de dados PostgreSQL persistente e variáveis de ambiente. Os PDFs exigem armazenamento persistente privado.
+Usar Node.js. O Blueprint `render.yaml` configura PostgreSQL gratuito de teste e o serviço web. O comando de build inclui dependências de desenvolvimento, auditoria npm, testes, geração Prisma e build Next.js. O comando de arranque é `npm start`, que aplica migrações, semeia o catálogo e inicia Next.js. A base gratuita expira em 28-01-2027; migrar para uma base persistente antes de produção. Os PDFs exigem armazenamento persistente privado, não disponível no serviço Free.
 
 ## ePay
 Integração implementada conforme a documentação oficial: `POST https://checkout.epay.co.mz/api/v1/payments`, autenticação `Authorization: Bearer`, `Idempotency-Key`, valor em MZN, `external_reference`, `payment_url` e `callback_url`. O callback directo usa o cabeçalho `X-EducavelPay-Signature`, HMAC-SHA256 do corpo bruto com a chave secreta da loja. Configurar `EPAY_SECRET_KEY` no Render. Começar com `sk_test_`; só usar `sk_live_` após aprovação da loja. A confirmação no browser nunca concede acesso.
@@ -30,5 +31,5 @@ O seed cria 2 entradas gratuitas e 30 entradas pagas com nomes provisórios. Sub
 ## Limites conhecidos
 - Não inclui painel administrativo nem interface de upload de PDFs.
 - Títulos, descrições e PDFs reais dos livros ainda precisam ser fornecidos.
-- É necessário configurar PostgreSQL e armazenamento persistente privado no Render.
+- É necessário armazenamento persistente privado no Render antes de disponibilizar downloads reais.
 - O designer ainda deve fornecer a identidade visual final; a estrutura actual mantém componentes simples e neutros.
