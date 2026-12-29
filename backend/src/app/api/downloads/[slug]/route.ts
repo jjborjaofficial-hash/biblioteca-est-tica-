@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { readBookFile } from "@/lib/book-storage";
 import { currentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -25,17 +24,22 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     return NextResponse.json({ error: "O PDF deste livro ainda não foi disponibilizado." }, { status: 404 });
   }
 
-  const root = path.resolve(process.env.BOOK_FILES_DIR || "private-books");
-  const filePath = path.resolve(root, book.fileKey);
-  if (!filePath.startsWith(root + path.sep)) {
-    return NextResponse.json({ error: "Caminho inválido." }, { status: 400 });
-  }
-
   let data: Buffer;
   try {
-    data = await readFile(filePath);
-  } catch {
-    return NextResponse.json({ error: "Ficheiro temporariamente indisponível." }, { status: 404 });
+    data = await readBookFile(book.fileKey);
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "BOOK_STORAGE_UNAVAILABLE";
+    if (code === "BOOK_FILE_KEY_INVALID") {
+      return NextResponse.json({ error: "A referência interna deste PDF é inválida." }, { status: 400 });
+    }
+    if (code === "BOOK_FILE_NOT_FOUND") {
+      return NextResponse.json({ error: "O PDF deste livro ainda não foi carregado." }, { status: 404 });
+    }
+    if (code === "BOOK_STORAGE_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "O armazenamento privado de PDFs ainda não está configurado." }, { status: 503 });
+    }
+    console.error("[downloads] Falha ao obter PDF do armazenamento privado", { bookSlug: book.slug, code });
+    return NextResponse.json({ error: "O PDF está temporariamente indisponível." }, { status: 503 });
   }
 
   try {
