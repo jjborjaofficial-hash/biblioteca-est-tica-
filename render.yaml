@@ -25,5 +25,7 @@ services:
         value: https://biblioteca-estatica.onrender.com
       - key: EPAY_SECRET_KEY
         sync: false
+      - key: EPAY_WEBHOOK_SECRET
+        sync: false
       - key: EPAY_BASE_URL
         value: https://checkout.epay.co.mz/api/v1
