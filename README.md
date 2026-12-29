@@ -33,3 +33,10 @@ O seed cria 2 entradas gratuitas e 30 entradas pagas com nomes provisórios. Sub
 - Títulos, descrições e PDFs reais dos livros ainda precisam ser fornecidos.
 - É necessário armazenamento persistente privado no Render antes de disponibilizar downloads reais.
 - O designer ainda deve fornecer a identidade visual final; a estrutura actual mantém componentes simples e neutros.
+
+
+## ePay — variáveis de ambiente
+- `EPAY_SECRET_KEY`: chave de API `sk_test_` em sandbox ou `sk_live_` após aprovação.
+- `EPAY_WEBHOOK_SECRET`: segredo `whsec_` usado apenas na assinatura dos webhooks globais da loja.
+- O callback individual por pagamento usa a assinatura `X-EducavelPay-Signature` validada com a chave `sk_`; os webhooks globais usam `X-Epay-Signature` com timestamp e `whsec_`.
+- Configurar ambas as variáveis como segredos no Render. Não inserir credenciais em código, GitHub ou mensagens.
