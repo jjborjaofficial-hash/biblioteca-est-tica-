@@ -25,5 +25,18 @@
 - [ ] Testar concessão do pacote só após confirmação de pagamento, idempotência e rejeição de montante/transacção incorrectos.
 - [ ] Testar PDFs privados e fluxo completo ponta a ponta antes de divulgar a plataforma.
 
+## Arquitectura frontend/backend (2026-12-29)
+- [x] Criada aplicação separada em `frontend/`, preservando páginas, estilos, componentes, identidade visual e animações.
+- [x] Criada aplicação separada em `backend/` com API, autenticação, Prisma/PostgreSQL, ePay, reconciliação e downloads.
+- [x] Frontend comunica com o backend por API; rewrites same-origin encaminham `/api/*` e preservam a sessão.
+- [x] Render configurado com dois serviços: frontend `biblioteca-estatica` e backend `biblioteca-api`.
+- [x] Chave `EPAY_SECRET_KEY` referenciada no backend a partir da variável que já existia no serviço antigo, sem revelar o valor.
+- [x] Variáveis do frontend reduzidas a `BACKEND_URL` e `NODE_ENV`; credenciais e base de dados ficam no backend.
+- [ ] Confirmar que o redeploy do frontend após a limpeza das variáveis terminou em LIVE.
+- [ ] Verificar no Render que `EPAY_SECRET_KEY` começa por `sk_live_` ou `sk_test_`; não pode ser `pk_live_`.
+- [ ] Criar e configurar um novo `EPAY_WEBHOOK_SECRET` (`whsec_`) se for usado o webhook geral; o segredo anterior foi revogado.
+- [ ] Testar proxy, autenticação, catálogo, conta, checkout e downloads ponta a ponta.
+- [ ] Configurar armazenamento privado persistente para PDFs; Render Free não tem disco persistente.
+
 ## Estado
-Código-base implementado no GitHub. A plataforma está live no Render, mas não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O utilizador mantém o repositório público enquanto termina os uploads; não alterar a visibilidade sem autorização.
+Código-base implementado no GitHub. Frontend e backend estão separados e os dois serviços já fizeram deploy LIVE; o redeploy após limpeza das variáveis do frontend ainda está em curso. A plataforma não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O utilizador mantém o repositório público enquanto termina os uploads; não alterar a visibilidade sem autorização.
