@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getBackendUser } from "@/lib/backend-api";
 import { CheckoutButton } from "@/components/checkout-button";
-import { BUNDLE_PRICE_MZN } from "@/lib/catalogue";
+import { BUNDLE_PRICE_MZN } from "@/lib/product";
 import { BrandMark } from "@/components/brand-mark";
 export const dynamic = "force-dynamic";
 export default async function PaymentPage() {
