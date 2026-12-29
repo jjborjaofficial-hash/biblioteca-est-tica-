@@ -35,7 +35,7 @@ O frontend deve ter apenas `BACKEND_URL` e `NODE_ENV`. O backend mantém `DATABA
 
 ## Armazenamento de PDFs — ainda pendente
 
-Os PDFs não devem ficar no frontend nem num repositório público. O serviço Render Free não tem disco persistente; a produção precisa de armazenamento privado persistente (por exemplo, object storage compatível com S3 ou disco persistente pago). O backend continuará a ser o único ponto de autorização e entrega dos ficheiros. Não carregar PDFs pagos para uma pasta pública do GitHub.
+Os PDFs não devem ficar no frontend nem num repositório público. O backend já possui adaptador para object storage privado compatível com S3 e também aceita um caminho local em disco persistente. O serviço Render Free não tem disco persistente; a produção precisa de um bucket privado (por exemplo, S3/R2) ou de um disco persistente pago. O backend continuará a ser o único ponto de autorização e entrega dos ficheiros. Variáveis necessárias para S3-compatible: `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` e `S3_REGION`. Não carregar PDFs pagos para uma pasta pública do GitHub.
 
 ## Validação pendente
 
