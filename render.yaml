@@ -1,8 +1,14 @@
+databases:
+  - name: biblioteca-digital-db
+    plan: free
+    region: ohio
+
 services:
   - type: web
     name: biblioteca-estatica
     runtime: node
     plan: free
+    region: ohio
     buildCommand: npm install && npx prisma generate && npm run build
     startCommand: npm start
     healthCheckPath: /
@@ -10,7 +16,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: biblioteca-digital-db
+          property: connectionString
       - key: SESSION_SECRET
         generateValue: true
       - key: APP_URL
@@ -19,5 +27,3 @@ services:
         sync: false
       - key: EPAY_BASE_URL
         value: https://checkout.epay.co.mz/api/v1
-      - key: BOOK_FILES_DIR
-        value: /var/data/private-books
