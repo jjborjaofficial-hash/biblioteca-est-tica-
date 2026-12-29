@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const API_BASE = process.env.EPAY_BASE_URL || "https://checkout.epay.co.mz/api/v1";
+const DEFAULT_API_BASE = "https://checkout.epay.co.mz/api/v1";
 
 type CreatePaymentInput = {
   reference: string;
@@ -10,10 +10,15 @@ type CreatePaymentInput = {
 };
 
 type EpayCreateResponse = {
-  id: string;
-  status: string;
-  payment_url: string;
-  external_reference: string;
+  id?: string;
+  status?: string;
+  payment_url?: string;
+  external_reference?: string;
+  amount?: string | number;
+  currency?: string;
+  payment?: EpayCreateResponse;
+  data?: EpayCreateResponse;
+  message?: string;
 };
 
 function safeHexEqual(expected: Buffer, suppliedHex: string) {
@@ -22,15 +27,28 @@ function safeHexEqual(expected: Buffer, suppliedHex: string) {
   return supplied.length === expected.length && timingSafeEqual(expected, supplied);
 }
 
+function apiBaseUrl() {
+  const configured = (process.env.EPAY_BASE_URL || DEFAULT_API_BASE).replace(/\\/+$/, "");
+  const url = new URL(configured);
+  if (url.protocol !== "https:" || url.hostname !== "checkout.epay.co.mz" ||
+      url.pathname !== "/api/v1" || url.search || url.hash || url.username || url.password) {
+    throw new Error("EPAY_BASE_URL_INVALID");
+  }
+  return configured;
+}
+
 export async function createEpayCheckout(input: CreatePaymentInput) {
   const secret = process.env.EPAY_SECRET_KEY;
-  if (!secret) throw new Error("EPAY_NOT_CONFIGURED");
+  if (!secret || !/^sk_(test|live)_[A-Za-z0-9_-]{12,}$/.test(secret)) {
+    throw new Error("EPAY_NOT_CONFIGURED");
+  }
   if (!input.appUrl.startsWith("https://")) throw new Error("APP_URL_MUST_BE_HTTPS");
 
-  const response = await fetch(`${API_BASE}/payments`, {
+  const response = await fetch(`${apiBaseUrl()}/payments`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${secret}`,
+      Accept: "application/json",
       "Content-Type": "application/json",
       "Idempotency-Key": input.reference,
     },
@@ -49,11 +67,24 @@ export async function createEpayCheckout(input: CreatePaymentInput) {
     cache: "no-store",
   });
 
-  const data = await response.json().catch(() => ({})) as Partial<EpayCreateResponse> & { message?: string };
+  const payload = await response.json().catch(() => ({})) as EpayCreateResponse;
+  const data = payload.payment || payload.data || payload;
   if (!response.ok || !data.id || !data.payment_url) {
     throw new Error(data.message || `EPAY_HTTP_${response.status}`);
   }
-  return { paymentId: data.id, paymentUrl: data.payment_url };
+  if (data.external_reference && data.external_reference !== input.reference) {
+    throw new Error("EPAY_REFERENCE_MISMATCH");
+  }
+  if (data.currency && data.currency !== "MZN") throw new Error("EPAY_CURRENCY_MISMATCH");
+  if (data.amount !== undefined && Number(data.amount) !== input.amountMzn) {
+    throw new Error("EPAY_AMOUNT_MISMATCH");
+  }
+  const checkoutUrl = new URL(data.payment_url);
+  if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.epay.co.mz" ||
+      checkoutUrl.username || checkoutUrl.password) {
+    throw new Error("EPAY_CHECKOUT_URL_INVALID");
+  }
+  return { paymentId: String(data.id), paymentUrl: checkoutUrl.toString() };
 }
 
 /** Callback directo por pagamento: HMAC-SHA256 do corpo bruto com a chave sk_ da loja. */
