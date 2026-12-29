@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 type EpayCallback = {
   id?: string;
   external_reference?: string;
-  status?: "paid" | "failed" | "cancelled" | string;
+  status?: string;
   amount?: string;
   currency?: string;
   paid_at?: string | null;
@@ -26,8 +26,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
   }
 
-  if (!body.id || !body.external_reference || !body.status || !body.amount || body.currency !== "MZN") {
+  const status = body.status?.toLowerCase();
+  if (!body.id || !body.external_reference || !status || !body.amount || body.currency !== "MZN") {
     return NextResponse.json({ error: "Callback incompleto ou moeda inválida." }, { status: 400 });
+  }
+  if (status !== "paid" && status !== "failed") {
+    return NextResponse.json({ error: "Estado de pagamento não suportado." }, { status: 400 });
   }
 
   const amountCents = Math.round(Number(body.amount) * 100);
@@ -42,7 +46,7 @@ export async function POST(req: Request) {
       if (order.providerTransactionId !== body.id) throw new Error("PAYMENT_ID_MISMATCH");
       if (amountCents !== order.amountMzn * 100) throw new Error("AMOUNT_MISMATCH");
 
-      const eventKey = `${body.id}:${body.status}`;
+      const eventKey = `${body.id}:${status}`;
       const exists = await tx.paymentEvent.findUnique({ where: { providerEventId: eventKey } });
       if (exists) return;
 
@@ -50,11 +54,12 @@ export async function POST(req: Request) {
         data: { providerEventId: eventKey, orderId: order.id, payload: JSON.parse(raw) },
       });
 
-      if (body.status === "paid") {
-        await tx.order.update({
-          where: { id: order.id },
+      if (status === "paid") {
+        await tx.order.updateMany({
+          where: { id: order.id, status: { not: "PAID" } },
           data: { status: "PAID", paidAt: body.paid_at ? new Date(body.paid_at) : new Date() },
         });
+
         const books = await tx.book.findMany({
           where: { active: true, isFree: false },
           select: { id: true },
@@ -66,16 +71,18 @@ export async function POST(req: Request) {
             update: {},
           });
         }
-      } else if (body.status === "failed") {
-        await tx.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
-      } else if (body.status === "cancelled") {
-        await tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } });
+      } else {
+        // Um callback failed atrasado nunca rebaixa uma encomenda já paga.
+        await tx.order.updateMany({
+          where: { id: order.id, status: "PENDING" },
+          data: { status: "FAILED" },
+        });
       }
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "WEBHOOK_ERROR";
-    const status = message === "ORDER_NOT_FOUND" ? 404 : 400;
-    return NextResponse.json({ error: message }, { status });
+    const statusCode = message === "ORDER_NOT_FOUND" ? 404 : 400;
+    return NextResponse.json({ error: message }, { status: statusCode });
   }
 
   return NextResponse.json({ received: true });
