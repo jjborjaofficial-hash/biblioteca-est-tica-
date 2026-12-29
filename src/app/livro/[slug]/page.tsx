@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { currentUser } from "@/lib/auth";
+import { BrandMark } from "@/components/brand-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const remaining = Math.max(0, 3 - used);
 
   return <>
-    <nav><strong>📚 Biblioteca Digital</strong><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link>{user && <Link href="/conta">A minha conta</Link>}</nav>
+    <nav><BrandMark /><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link>{user && <Link href="/conta">A minha conta</Link>}</nav>
     <main>
       <section className="panel">
         <span className={book.isFree ? "pill" : "pill locked"}>{book.isFree ? "Livro gratuito" : "Parte do pacote de 30 livros"}</span>
