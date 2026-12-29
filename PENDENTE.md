@@ -8,12 +8,13 @@
 - [ ] Receber a identidade visual final do designer e aplicá-la sem ornamentos laterais.
 
 ## Implementação e validação
-- [ ] Confirmar que o último deploy aplica as migrações e semeia os 32 registos do catálogo.
+- [ ] Confirmar resultado dos testes automatizados e rever o relatório npm audit; corrigir vulnerabilidades com actualizações compatíveis.
 - [ ] Testar registo, login, logout e sessão em dispositivos diferentes.
+- [ ] Testar pagamento ePay em sandbox com a chave sk_test_.
 - [ ] Testar callback ePay com assinatura válida/inválida, evento repetido, montante incorrecto e transacção desconhecida.
 - [ ] Testar concessão do pacote só após callback pago confirmado.
 - [ ] Testar limite de três downloads por livro, incluindo tentativas concorrentes.
 - [ ] Testar fluxo completo em produção antes de divulgar o link.
 
 ## Estado
-Código-base implementado no GitHub e associado ao serviço Render. O build inicial compilou, mas o deploy mais recente revelou que NODE_ENV=production fazia o npm omitir tipos de TypeScript durante a instalação. O comando de build foi corrigido para incluir devDependencies; aguarda novo deploy. PostgreSQL gratuito de teste ligado; falta validar migrações e arranque. A plataforma ainda não está pronta para vendas reais.
+Código-base implementado no GitHub e serviço Render live. PostgreSQL de teste, migrações e seed de 32 livros concluídos. A plataforma ainda não está pronta para vendas reais: faltam chave ePay, PDFs reais, armazenamento privado persistente, migração para base de dados permanente, identidade visual e testes ponta a ponta.
