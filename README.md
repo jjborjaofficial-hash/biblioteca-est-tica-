@@ -4,12 +4,16 @@ Aplicação web para vender uma colecção de livros digitais. Usa Next.js, Type
 
 ## Regras do produto
 - Dois livros gratuitos.
-- Pacote dos restantes livros por pagamento único de 99 MT.
+- Pacote único dos restantes 30 livros por **99 MT no total** — nunca 99 MT por livro.
+- O pagamento confirmado desbloqueia o catálogo completo dos 30 PDFs pagos.
+- Cada PDF pode ser descarregado até **3 vezes por utilizador**, com contador independente por livro.
 - Conta por nome, telefone e palavra-passe.
 - Palavra-passe armazenada com hash bcrypt.
 - Pagamento ePay criado no servidor e confirmado por callback assinado.
-- Cada utilizador tem no máximo três downloads por livro, com contador independente e actualização atómica.
 - O acesso é verificado no servidor; PDFs não são servidos por URLs públicas.
+
+## Experiência visual
+A interface usa uma identidade visual colorida, responsiva e organizada: página inicial de apresentação, catálogo com separação entre livros gratuitos e pacote, preço global destacado, páginas de autenticação, conta pessoal e detalhe individual de cada livro. Manter boa legibilidade e adaptação a telemóveis e computadores.
 
 ## Desenvolvimento
 1. Copiar `.env.example` para `.env` e configurar PostgreSQL, `SESSION_SECRET` e `APP_URL`.
@@ -30,10 +34,9 @@ O seed cria 2 entradas gratuitas e 30 entradas pagas com nomes provisórios. Sub
 
 ## Limites conhecidos
 - Não inclui painel administrativo nem interface de upload de PDFs.
-- Títulos, descrições e PDFs reais dos livros ainda precisam ser fornecidos.
+- Títulos, descrições e PDFs reais dos livros ainda precisam ser fornecidos e associados.
 - É necessário armazenamento persistente privado no Render antes de disponibilizar downloads reais.
-- O designer ainda deve fornecer a identidade visual final; a estrutura actual mantém componentes simples e neutros.
-
+- A documentação do webhook global ePay ainda deve ser confirmada contra o protocolo oficial antes de o activar em produção.
 
 ## ePay — variáveis de ambiente
 - `EPAY_SECRET_KEY`: chave de API `sk_test_` em sandbox ou `sk_live_` após aprovação.
