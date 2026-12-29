@@ -11,3 +11,9 @@
 - Corrigido o percurso de autenticação: se o comprador for enviado para login ou registo a partir do pagamento, regressa à página de pagamento depois de autenticar.
 - Melhorado o diagnóstico do checkout: erros HTTP 401/403/409/422 e falha de rede passam a ter mensagens distintas; Render regista código HTTP, request ID e mensagem técnica limitada da ePay, sem expor credenciais.
 - As alterações acima foram preparadas em GitHub main; confirmar build e deploy Render antes de considerar concluídas em produção.
+
+- Separação frontend/backend implementada no monorepo: `frontend/` contém a interface visual preservada; `backend/` contém APIs, autenticação, ePay, PostgreSQL e downloads. O frontend encaminha `/api/*` para o backend e não liga directamente à base de dados.
+- Render reconhece dois serviços: frontend https://biblioteca-estatica.onrender.com e backend https://biblioteca-api-hl51.onrender.com. O backend fez deploy LIVE e aplicou migrações (sem migrações pendentes), sincronizando o catálogo de 2 gratuitos + 30 pagos.
+- O frontend compilou com sucesso e fez deploy LIVE; foi removida a presença de variáveis de base de dados e segredos do frontend, mantendo apenas `BACKEND_URL` e `NODE_ENV`. O redeploy decorrente desta limpeza está a ser acompanhado.
+- A variável `EPAY_SECRET_KEY` foi ligada ao backend por referência segura à variável já existente no serviço antigo; o valor não foi exposto. `EPAY_WEBHOOK_SECRET` continua por configurar com um segredo novo caso seja usado o webhook geral.
+- Mantida como pendência a configuração de armazenamento privado persistente para PDFs: não usar o frontend nem o repositório público como armazenamento de ficheiros pagos.
