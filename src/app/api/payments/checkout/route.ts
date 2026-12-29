@@ -38,7 +38,7 @@ export async function POST() {
       reference: order.reference,
       amountMzn: order.amountMzn,
       customerName: user.name,
-      appUrl: appUrl.replace(/\\/$/, ""),
+            appUrl: appUrl.replace(/\/$/, ""),
     });
     await prisma.order.update({
       where: { id: order.id },
