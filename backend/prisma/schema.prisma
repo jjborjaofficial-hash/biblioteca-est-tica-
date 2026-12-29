@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  phone        String        @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  orders       Order[]
+  entitlements Entitlement[]
+  downloads    DownloadGrant[]
+}
+
+model Book {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  description  String        @default("")
+  isFree       Boolean       @default(false)
+  fileKey      String?
+  active       Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  entitlements Entitlement[]
+  downloads    DownloadGrant[]
+}
+
+model Order {
+  id                    String      @id @default(cuid())
+  reference             String      @unique
+  userId                String
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amountMzn             Int
+  status                OrderStatus @default(PENDING)
+  providerTransactionId String?     @unique
+  paymentUrl            String?
+  createdAt             DateTime    @default(now())
+  paidAt                DateTime?
+  events                PaymentEvent[]
+  @@index([userId, status])
+}
+
+model Entitlement {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  @@unique([userId, bookId])
+}
+
+model DownloadGrant {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  @@unique([userId, bookId])
+}
+
+model PaymentEvent {
+  id              String   @id @default(cuid())
+  providerEventId String   @unique
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  payload         Json
+  receivedAt      DateTime @default(now())
+}
