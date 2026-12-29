@@ -28,7 +28,7 @@ function safeHexEqual(expected: Buffer, suppliedHex: string) {
 }
 
 function apiBaseUrl() {
-  const configured = (process.env.EPAY_BASE_URL || DEFAULT_API_BASE).replace(/\\/+$/, "");
+    const configured = (process.env.EPAY_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, "");
   const url = new URL(configured);
   if (url.protocol !== "https:" || url.hostname !== "checkout.epay.co.mz" ||
       url.pathname !== "/api/v1" || url.search || url.hash || url.username || url.password) {
