@@ -43,5 +43,6 @@ export async function getBackendAccount() {
     entitlements: Array<{ book: { id: string; slug: string; title: string; description: string; isFree: boolean; hasFile: boolean } }>;
     orders: Array<{ id: string; reference: string; status: string; amountMzn: number; providerTransactionId: string | null }>;
     freeBooks: Array<{ id: string; slug: string; title: string; description: string; isFree: boolean; hasFile: boolean }>;
+    downloads: Array<{ bookId: string; count: number }>;
   }>("/api/account");
 }
