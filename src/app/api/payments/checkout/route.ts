@@ -16,21 +16,18 @@ export async function POST() {
   });
   if (already > 0) return NextResponse.json({ error: "O pacote já está associado à tua conta." }, { status: 409 });
 
-  const recentOrder = await prisma.order.findFirst({
-    where: {
-      userId: user.id,
-      amountMzn: BUNDLE_PRICE_MZN,
-      status: "PENDING",
-      createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) },
-    },
+  // Reutiliza sempre a encomenda pendente mais recente. A referência funciona
+  // como Idempotency-Key na ePay, inclusive quando a rede falha após a criação.
+  const pendingOrder = await prisma.order.findFirst({
+    where: { userId: user.id, amountMzn: BUNDLE_PRICE_MZN, status: "PENDING" },
     orderBy: { createdAt: "desc" },
   });
 
-  if (recentOrder?.paymentUrl) {
-    return NextResponse.json({ checkoutUrl: recentOrder.paymentUrl });
+  if (pendingOrder?.paymentUrl) {
+    return NextResponse.json({ checkoutUrl: pendingOrder.paymentUrl });
   }
 
-  const order = recentOrder ?? await prisma.order.create({
+  const order = pendingOrder ?? await prisma.order.create({
     data: { reference: randomUUID(), userId: user.id, amountMzn: BUNDLE_PRICE_MZN },
   });
 
@@ -41,7 +38,7 @@ export async function POST() {
       reference: order.reference,
       amountMzn: order.amountMzn,
       customerName: user.name,
-      appUrl: appUrl.replace(/\/$/, ""),
+      appUrl: appUrl.replace(/\\/$/, ""),
     });
     await prisma.order.update({
       where: { id: order.id },
@@ -51,10 +48,12 @@ export async function POST() {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Não foi possível iniciar o pagamento.";
     const safeMessage = message === "EPAY_NOT_CONFIGURED"
-      ? "A chave da ePay ainda não está configurada no servidor."
+      ? "A chave secreta de produção/teste da ePay não está configurada correctamente no servidor."
       : message === "APP_URL_NOT_CONFIGURED" || message === "APP_URL_MUST_BE_HTTPS"
         ? "O endereço seguro da plataforma ainda não está configurado."
-        : "A ePay não conseguiu criar o pagamento. Tenta novamente mais tarde.";
+        : message === "EPAY_BASE_URL_INVALID"
+          ? "O endereço da API ePay está incorrecto na configuração do servidor."
+          : "A ePay não conseguiu criar o pagamento. A referência foi preservada para permitir uma tentativa segura.";
     return NextResponse.json({ error: safeMessage }, { status: 503 });
   }
 }
