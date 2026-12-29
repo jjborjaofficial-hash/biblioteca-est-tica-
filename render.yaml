@@ -42,7 +42,10 @@ services:
       - key: APP_URL
         value: https://biblioteca-estatica.onrender.com
       - key: EPAY_SECRET_KEY
-        sync: false
+        fromService:
+          name: biblioteca-estatica
+          type: web
+          envVarKey: EPAY_SECRET_KEY
       - key: EPAY_WEBHOOK_SECRET
         sync: false
       - key: EPAY_BASE_URL
