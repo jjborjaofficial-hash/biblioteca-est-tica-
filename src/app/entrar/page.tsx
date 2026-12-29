@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/login-form";
+import { BrandMark } from "@/components/brand-mark";
 export default function LoginPage() {
   return <>
-    <nav><strong>📚 Biblioteca Digital</strong><Link href="/">Início</Link><Link href="/registar">Criar conta</Link></nav>
+    <nav><BrandMark /><Link href="/">Início</Link><Link href="/registar">Criar conta</Link></nav>
     <main><section className="panel" style={{maxWidth:560,margin:"40px auto"}}>
       <span className="price-tag">A tua biblioteca está à espera</span>
       <h1>Bem-vindo de volta.</h1>
