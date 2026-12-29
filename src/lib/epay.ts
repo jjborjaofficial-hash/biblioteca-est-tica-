@@ -28,7 +28,7 @@ function safeHexEqual(expected: Buffer, suppliedHex: string) {
 }
 
 function apiBaseUrl() {
-    const configured = (process.env.EPAY_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, "");
+  const configured = (process.env.EPAY_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, "");
   const url = new URL(configured);
   if (url.protocol !== "https:" || url.hostname !== "checkout.epay.co.mz" ||
       url.pathname !== "/api/v1" || url.search || url.hash || url.username || url.password) {
@@ -44,34 +44,46 @@ export async function createEpayCheckout(input: CreatePaymentInput) {
   }
   if (!input.appUrl.startsWith("https://")) throw new Error("APP_URL_MUST_BE_HTTPS");
 
-  const response = await fetch(`${apiBaseUrl()}/payments`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${secret}`,
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      "Idempotency-Key": input.reference,
-    },
-    body: JSON.stringify({
-      amount: input.amountMzn,
-      currency: "MZN",
-      description: "Pacote completo de livros digitais",
-      external_reference: input.reference,
-      customer_name: input.customerName,
-      return_url: `${input.appUrl}/conta`,
-      cancel_url: `${input.appUrl}/pagamento`,
-      callback_url: `${input.appUrl}/api/webhooks/epay`,
-      product_url: `${input.appUrl}/catalogo`,
-      metadata: { product: "biblioteca-pacote-completo" },
-    }),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${apiBaseUrl()}/payments`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "Idempotency-Key": input.reference,
+      },
+      body: JSON.stringify({
+        amount: input.amountMzn,
+        currency: "MZN",
+        description: "Pacote completo de livros digitais",
+        external_reference: input.reference,
+        customer_name: input.customerName,
+        return_url: `${input.appUrl}/conta`,
+        cancel_url: `${input.appUrl}/pagamento`,
+        callback_url: `${input.appUrl}/api/webhooks/epay`,
+        product_url: `${input.appUrl}/catalogo`,
+        metadata: { product: "biblioteca-pacote-completo" },
+      }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error("EPAY_NETWORK_ERROR");
+  }
 
   const payload = await response.json().catch(() => ({})) as EpayCreateResponse;
   const data = payload.payment || payload.data || payload;
-  if (!response.ok || !data.id || !data.payment_url) {
-    throw new Error(data.message || `EPAY_HTTP_${response.status}`);
+  if (!response.ok) {
+    const requestId = response.headers.get("x-request-id") || undefined;
+    console.error("[ePay] Pedido de checkout rejeitado", {
+      status: response.status,
+      requestId,
+      providerMessage: typeof data.message === "string" ? data.message.slice(0, 300) : undefined,
+    });
+    throw new Error(`EPAY_HTTP_${response.status}`);
   }
+  if (!data.id || !data.payment_url) throw new Error("EPAY_INVALID_RESPONSE");
   if (data.external_reference && data.external_reference !== input.reference) {
     throw new Error("EPAY_REFERENCE_MISMATCH");
   }
