@@ -1,63 +1,91 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyEpaySignature } from "@/lib/epay";
+import { verifyEpaySignature, verifyEpayWebhookSignature } from "@/lib/epay";
 
 export const runtime = "nodejs";
 
-type EpayCallback = {
+type PaymentPayload = {
   id?: string;
   external_reference?: string;
   status?: string;
-  amount?: string;
+  amount?: string | number;
+  amount_cents?: number;
   currency?: string;
   paid_at?: string | null;
 };
 
+type StoreWebhook = {
+  id?: string;
+  event?: string;
+  data?: PaymentPayload;
+};
+
 export async function POST(req: Request) {
   const raw = await req.text();
-  if (!verifyEpaySignature(raw, req.headers.get("x-educavelpay-signature"))) {
+  const callbackSignature = req.headers.get("x-educavelpay-signature");
+  const storeSignature = req.headers.get("x-epay-signature");
+
+  const isDirectCallback = verifyEpaySignature(raw, callbackSignature);
+  const isStoreWebhook = !isDirectCallback && verifyEpayWebhookSignature(raw, storeSignature);
+  if (!isDirectCallback && !isStoreWebhook) {
     return NextResponse.json({ error: "Assinatura ePay inválida." }, { status: 401 });
   }
 
-  let body: EpayCallback;
+  let payment: PaymentPayload;
+  let eventKey: string;
+  let eventStatus: string;
+
   try {
-    body = JSON.parse(raw) as EpayCallback;
+    if (isDirectCallback) {
+      payment = JSON.parse(raw) as PaymentPayload;
+      eventStatus = payment.status?.toLowerCase() || "";
+      eventKey = `${payment.id || "missing"}:${eventStatus}`;
+    } else {
+      const envelope = JSON.parse(raw) as StoreWebhook;
+      const headerEvent = req.headers.get("x-epay-event");
+      const deliveryId = req.headers.get("x-epay-delivery");
+      const event = envelope.event || headerEvent || "";
+      if (!deliveryId || !envelope.data || (headerEvent && envelope.event && headerEvent !== envelope.event)) {
+        return NextResponse.json({ error: "Evento ePay incompleto." }, { status: 400 });
+      }
+      eventStatus = event === "payment.paid" ? "paid" : event === "payment.failed" ? "failed" : "";
+      if (!eventStatus) return NextResponse.json({ error: "Evento ePay não suportado." }, { status: 400 });
+      payment = envelope.data;
+      eventKey = deliveryId;
+    }
   } catch {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
   }
 
-  const status = body.status?.toLowerCase();
-  if (!body.id || !body.external_reference || !status || !body.amount || body.currency !== "MZN") {
-    return NextResponse.json({ error: "Callback incompleto ou moeda inválida." }, { status: 400 });
-  }
-  if (status !== "paid" && status !== "failed") {
-    return NextResponse.json({ error: "Estado de pagamento não suportado." }, { status: 400 });
+  const status = payment.status?.toLowerCase() || eventStatus;
+  if (!payment.id || !payment.external_reference || !status || status !== eventStatus || payment.currency !== "MZN") {
+    return NextResponse.json({ error: "Callback incompleto, estado ou moeda inválida." }, { status: 400 });
   }
 
-  const amountCents = Math.round(Number(body.amount) * 100);
-  if (!Number.isFinite(amountCents)) {
+  const amountCents = typeof payment.amount_cents === "number"
+    ? payment.amount_cents
+    : Math.round(Number(payment.amount) * 100);
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
     return NextResponse.json({ error: "Montante inválido." }, { status: 400 });
   }
 
   try {
     await prisma.$transaction(async tx => {
-      const order = await tx.order.findUnique({ where: { reference: body.external_reference! } });
+      const order = await tx.order.findUnique({ where: { reference: payment.external_reference! } });
       if (!order) throw new Error("ORDER_NOT_FOUND");
-      if (order.providerTransactionId !== body.id) throw new Error("PAYMENT_ID_MISMATCH");
+      if (order.providerTransactionId !== payment.id) throw new Error("PAYMENT_ID_MISMATCH");
       if (amountCents !== order.amountMzn * 100) throw new Error("AMOUNT_MISMATCH");
 
-      const eventKey = `${body.id}:${status}`;
-      const exists = await tx.paymentEvent.findUnique({ where: { providerEventId: eventKey } });
-      if (exists) return;
-
-      await tx.paymentEvent.create({
-        data: { providerEventId: eventKey, orderId: order.id, payload: JSON.parse(raw) },
+      await tx.paymentEvent.upsert({
+        where: { providerEventId: eventKey },
+        create: { providerEventId: eventKey, orderId: order.id, payload: JSON.parse(raw) },
+        update: {},
       });
 
       if (status === "paid") {
         await tx.order.updateMany({
           where: { id: order.id, status: { not: "PAID" } },
-          data: { status: "PAID", paidAt: body.paid_at ? new Date(body.paid_at) : new Date() },
+          data: { status: "PAID", paidAt: payment.paid_at ? new Date(payment.paid_at) : new Date() },
         });
 
         const books = await tx.book.findMany({
