@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { BrandMark } from "@/components/brand-mark";
 export const dynamic = "force-dynamic";
 export default async function AccountPage() {
   const user=await currentUser(); if(!user) redirect("/entrar");
@@ -12,7 +13,7 @@ export default async function AccountPage() {
   ]);
   const paidBooks=entitlements.filter(item=>!item.book.isFree);
   return <>
-    <nav><strong>📚 Biblioteca Digital</strong><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link><form action="/api/auth/logout" method="post"><button>Terminar sessão</button></form></nav>
+    <nav><BrandMark /><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link><form action="/api/auth/logout" method="post"><button>Terminar sessão</button></form></nav>
     <main>
       <section className="panel">
         <span className="eyebrow" style={{background:"#efedff",color:"#5146e5"}}>Área pessoal</span>
