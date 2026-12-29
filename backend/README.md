@@ -18,3 +18,7 @@ A interface pública consome estes endpoints através do proxy same-origin do fr
 
 ## Executar
 `npm install`, `npx prisma generate`, `npx prisma migrate deploy`, `npm run dev`.
+
+
+## Armazenamento privado de PDFs
+A API lê PDFs de um bucket privado S3-compatible quando `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY` estão configurados. Em alternativa, pode ler de `BOOK_FILES_DIR` num disco persistente montado no backend. Em produção, não usa a pasta efémera local por omissão: sem armazenamento persistente configurado, devolve 503 em vez de fingir que o ficheiro está protegido e disponível.
