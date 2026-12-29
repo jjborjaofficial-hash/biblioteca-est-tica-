@@ -16,6 +16,12 @@ type EpayCreateResponse = {
   external_reference: string;
 };
 
+function safeHexEqual(expected: Buffer, suppliedHex: string) {
+  if (!/^[a-f0-9]{64}$/i.test(suppliedHex)) return false;
+  const supplied = Buffer.from(suppliedHex, "hex");
+  return supplied.length === expected.length && timingSafeEqual(expected, supplied);
+}
+
 export async function createEpayCheckout(input: CreatePaymentInput) {
   const secret = process.env.EPAY_SECRET_KEY;
   if (!secret) throw new Error("EPAY_NOT_CONFIGURED");
@@ -50,11 +56,35 @@ export async function createEpayCheckout(input: CreatePaymentInput) {
   return { paymentId: data.id, paymentUrl: data.payment_url };
 }
 
-/** Callback directo de pagamento: HMAC-SHA256 do corpo bruto com a chave sk_ da loja. */
+/** Callback directo por pagamento: HMAC-SHA256 do corpo bruto com a chave sk_ da loja. */
 export function verifyEpaySignature(rawBody: string, signature: string | null) {
   const secret = process.env.EPAY_SECRET_KEY;
-  if (!secret || !signature || !/^[a-f0-9]{64}$/i.test(signature)) return false;
-  const expected = createHmac("sha256", secret).update(rawBody).digest();
-  const supplied = Buffer.from(signature, "hex");
-  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+  if (!secret || !signature) return false;
+  return safeHexEqual(createHmac("sha256", secret).update(rawBody).digest(), signature);
+}
+
+/**
+ * Webhook global da loja: HMAC-SHA256 de "<timestamp>.<corpo>" com whsec_.
+ * Rejeita assinaturas fora da janela de cinco minutos para evitar replay.
+ */
+export function verifyEpayWebhookSignature(
+  rawBody: string,
+  signatureHeader: string | null,
+  nowSeconds = Math.floor(Date.now() / 1000),
+) {
+  const secret = process.env.EPAY_WEBHOOK_SECRET;
+  if (!secret || !signatureHeader) return false;
+
+  const fields = Object.fromEntries(
+    signatureHeader.split(",").map(part => {
+      const index = part.indexOf("=");
+      return index < 0 ? [part.trim(), ""] : [part.slice(0, index).trim(), part.slice(index + 1).trim()];
+    }),
+  );
+  const timestamp = Number(fields.t);
+  if (!Number.isInteger(timestamp) || Math.abs(nowSeconds - timestamp) > 300) return false;
+  if (!fields.v1) return false;
+
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest();
+  return safeHexEqual(expected, fields.v1);
 }
