@@ -27,3 +27,7 @@
 - O processamento de eventos usa upsert idempotente e valida referência, ID da transacção, montante e moeda antes de conceder acesso.
 - Adicionado teste automatizado de assinatura do webhook global e exemplo da nova variável de ambiente.
 - Credenciais de produção partilhadas na conversa não foram gravadas nem configuradas; rotação obrigatória antes de activar cobranças reais.
+
+- Endurecido o checkout ePay: validação do prefixo da chave secreta, URL base oficial, URL de checkout HTTPS, referência, valor e moeda; normalização da resposta e reutilização da encomenda pendente com a mesma Idempotency-Key. Commit live no Render: d6558b51d83623127dac7994d3019eb6d5d5f1f2.
+- Criada rota autenticada GET /api/payments/status para consultar GET /v1/payments/{id} no servidor, validar a resposta e reconciliar estados pending/paid/failed/cancelled. A concessão dos 30 livros é idempotente e apenas ocorre quando a ePay confirma paid.
+- Adicionado actualizador automático na página /conta para consultar encomendas pendentes após o regresso do checkout. Deploy Render destas últimas alterações pendente de validação.
