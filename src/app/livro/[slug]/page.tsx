@@ -38,10 +38,14 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
       {!user && <p>Para consultar ou descarregar, <Link href="/entrar">entra</Link> ou <Link href="/registar">cria uma conta</Link>.</p>}
       {user && allowed && <>
         <p>Este livro está disponível na tua conta.</p>
-        <p>Downloads disponíveis: {remaining} de 3.</p>
-        {remaining > 0
-          ? <a href={`/api/downloads/${book.slug}`}>Descarregar PDF</a>
-          : <p>Atingiste o limite de downloads deste livro.</p>}
+        {book.fileKey
+          ? <>
+              <p>Downloads disponíveis: {remaining} de 3.</p>
+              {remaining > 0
+                ? <a href={`/api/downloads/${book.slug}`}>Descarregar PDF</a>
+                : <p>Atingiste o limite de downloads deste livro.</p>}
+            </>
+          : <p>O PDF deste livro ainda não foi disponibilizado.</p>}
       </>}
       {user && !allowed && <p>Este livro faz parte do pacote completo. <Link href="/pagamento">Adquirir por 99 MT</Link>.</p>}
     </main>
