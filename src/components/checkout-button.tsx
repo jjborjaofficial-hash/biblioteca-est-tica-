@@ -1,0 +1,3 @@
+"use client";
+import { useState } from "react";
+export function CheckoutButton() { const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false); async function start(){setBusy(true);setMessage("");try{const r=await fetch("/api/payments/checkout",{method:"POST"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Pagamento indisponível.");if(d.checkoutUrl)window.location.assign(d.checkoutUrl);else setMessage("Pedido criado. Aguarda a instrução de pagamento.");}catch(e){setMessage(e instanceof Error?e.message:"Erro ao iniciar pagamento.");}finally{setBusy(false);}} return <><button onClick={start} disabled={busy}>{busy?"A preparar…":"Continuar para pagamento — 99 MT"}</button>{message&&<p className="notice" role="status">{message}</p>}</>; }
