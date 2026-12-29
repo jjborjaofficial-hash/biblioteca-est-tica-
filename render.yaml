@@ -1,10 +1,10 @@
 services:
   - type: web
-    name: biblioteca-digital
+    name: biblioteca-estatica
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && npm start
+    startCommand: npm start
     healthCheckPath: /
     envVars:
       - key: NODE_ENV
@@ -13,11 +13,11 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      - key: APP_URL
+        value: https://biblioteca-estatica.onrender.com
+      - key: EPAY_SECRET_KEY
+        sync: false
+      - key: EPAY_BASE_URL
+        value: https://checkout.epay.co.mz/api/v1
       - key: BOOK_FILES_DIR
         value: /var/data/private-books
-      - key: EPAY_API_URL
-        sync: false
-      - key: EPAY_API_KEY
-        sync: false
-      - key: EPAY_WEBHOOK_SECRET
-        sync: false
