@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
+import catalogue from "../livros/catalogo.json";
 import { createEpayCheckout, verifyEpaySignature } from "../src/lib/epay";
 import { normalizePhone } from "../src/lib/phone";
+
+test("o catálogo contém exactamente dois livros gratuitos e trinta pagos", () => {
+  assert.equal(catalogue.free.length, 2);
+  assert.equal(catalogue.paid.length, 30);
+  const slugs = [...catalogue.free, ...catalogue.paid].map(book => book.slug);
+  assert.equal(new Set(slugs).size, 32);
+});
 
 test("normaliza telefone moçambicano local", () => {
   assert.equal(normalizePhone("84 123 4567"), "+258841234567");
