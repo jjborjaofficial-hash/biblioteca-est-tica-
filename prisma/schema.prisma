@@ -26,17 +26,17 @@ model User {
 }
 
 model Book {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  title       String
-  description String        @default("")
-  isFree      Boolean       @default(false)
-  fileKey     String?
-  active      Boolean       @default(true)
-  sortOrder   Int           @default(0)
-  createdAt   DateTime      @default(now())
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  description  String        @default("")
+  isFree       Boolean       @default(false)
+  fileKey      String?
+  active       Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
   entitlements Entitlement[]
-  downloads   DownloadGrant[]
+  downloads    DownloadGrant[]
 }
 
 model Order {
@@ -47,6 +47,7 @@ model Order {
   amountMzn             Int
   status                OrderStatus @default(PENDING)
   providerTransactionId String?     @unique
+  paymentUrl            String?
   createdAt             DateTime    @default(now())
   paidAt                DateTime?
   events                PaymentEvent[]
