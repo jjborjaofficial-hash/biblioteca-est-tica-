@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCatalogue, BUNDLE_PRICE_MZN } from "@/lib/catalogue";
 import { currentUser } from "@/lib/auth";
+import { BrandMark } from "@/components/brand-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export default async function HomePage() {
   const paid = books.filter(book => !book.isFree);
   return <>
     <nav>
-      <strong>📚 Biblioteca Digital</strong>
+      <BrandMark />
       <Link href="/catalogo">Explorar catálogo</Link>
       {user ? <Link href="/conta">A minha conta</Link> : <><Link href="/entrar">Entrar</Link><Link href="/registar">Criar conta</Link></>}
     </nav>
@@ -27,13 +28,11 @@ export default async function HomePage() {
         </div>
         <div className="hero-art" aria-hidden="true"><div className="book-stack"><span/><span/><span/></div></div>
       </section>
-
       <div className="stats-row">
         <div className="stat"><strong>{free.length}</strong><span>livros gratuitos</span></div>
         <div className="stat"><strong>{paid.length}</strong><span>livros no pacote completo</span></div>
         <div className="stat"><strong>3×</strong><span>downloads por cada PDF</span></div>
       </div>
-
       <section>
         <div className="section-heading"><div><h2>Começa sem pagar</h2><p>Cria a tua conta e explora os livros gratuitos.</p></div><Link href="/catalogo">Ver catálogo completo →</Link></div>
         <div className="book-list">{free.slice(0, 2).map((book, index) => <article className="book" key={book.id}>
@@ -42,20 +41,18 @@ export default async function HomePage() {
           <div className="book-meta"><span className="pill">Gratuito</span><Link href={`/livro/${book.slug}`}>Abrir livro →</Link></div>
         </article>)}</div>
       </section>
-
       <section className="panel">
         <div className="section-heading"><div><span className="price-tag">Uma compra · 30 livros</span><h2>Desbloqueia a colecção completa</h2><p>Um único pagamento dá-te acesso a todos os 30 PDFs do pacote.</p></div></div>
         <div className="feature-grid">
-          <div className="feature"><div className="feature-icon">📚</div><h3>30 livros incluídos</h3><p>Escolhe livremente qualquer livro do catálogo pago.</p></div>
-          <div className="feature"><div className="feature-icon">⬇️</div><h3>3 downloads por PDF</h3><p>Cada livro tem o seu próprio limite, independente dos restantes.</p></div>
-          <div className="feature"><div className="feature-icon">🔐</div><h3>Acesso na tua conta</h3><p>Entra novamente a partir de outros dispositivos e consulta a tua colecção.</p></div>
+          <div className="feature"><div className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 5.5c3.5-1.2 6.5-.6 9 1.5v13c-2.5-2.1-5.5-2.7-9-1.5v-13Zm18 0c-3.5-1.2-6.5-.6-9 1.5v13c2.5-2.1 5.5-2.7 9-1.5v-13Z"/></svg></div><h3>30 livros incluídos</h3><p>Escolhe livremente qualquer livro do catálogo pago.</p></div>
+          <div className="feature"><div className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg></div><h3>3 downloads por PDF</h3><p>Cada livro tem o seu próprio limite, independente dos restantes.</p></div>
+          <div className="feature"><div className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></div><h3>Acesso na tua conta</h3><p>Entra novamente a partir de outros dispositivos e consulta a tua colecção.</p></div>
         </div>
         <div className="hero-actions" style={{marginTop:24}}>
           <Link className="button" href={user ? "/pagamento" : "/registar"}>Adquirir os 30 livros por {BUNDLE_PRICE_MZN} MT</Link>
           <Link href="/catalogo">Ver os títulos incluídos</Link>
         </div>
       </section>
-
       <section>
         <h2>Como funciona</h2>
         <div className="feature-grid">
