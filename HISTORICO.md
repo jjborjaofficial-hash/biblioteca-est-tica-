@@ -17,3 +17,4 @@
 - O frontend compilou com sucesso e fez deploy LIVE; foi removida a presença de variáveis de base de dados e segredos do frontend, mantendo apenas `BACKEND_URL` e `NODE_ENV`. O redeploy decorrente desta limpeza está a ser acompanhado.
 - A variável `EPAY_SECRET_KEY` foi ligada ao backend por referência segura à variável já existente no serviço antigo; o valor não foi exposto. `EPAY_WEBHOOK_SECRET` continua por configurar com um segredo novo caso seja usado o webhook geral.
 - Mantida como pendência a configuração de armazenamento privado persistente para PDFs: não usar o frontend nem o repositório público como armazenamento de ficheiros pagos.
+- Implementado adaptador de armazenamento privado S3-compatible no backend; os downloads passam a ler o objecto privado pelo servidor e não expõem URLs ou chaves internas. A configuração do bucket e respectivas credenciais ainda está pendente.
