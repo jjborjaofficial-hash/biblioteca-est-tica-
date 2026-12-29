@@ -12,7 +12,8 @@
 - Adicionada migração inicial PostgreSQL e migração de URL de pagamento.
 - Criada base PostgreSQL gratuita de teste no Render (expira em 28-01-2027) e associada ao serviço existente através de Blueprint.
 - Ligado o repositório GitHub à configuração Blueprint do Render; SESSION_SECRET gerado pelo Render e APP_URL configurado.
-- Primeira compilação de produção Next.js concluída com sucesso; arranque inicial falhou antes da ligação DATABASE_URL, já corrigida pelo Blueprint.
+- Build inicial do Next.js compilou e passou a verificação de tipos antes da configuração NODE_ENV.
+- Detectado que NODE_ENV=production fazia npm omitir devDependencies; comando de build do Render alterado para npm install --include=dev.
 - Adicionados documentos de memória, instruções, histórico e pendências.
 - Não foram adicionados PDFs nem segredos ePay.
-- Migrações/arranque com a nova base, testes e fluxo real de pagamento ainda por validar.
+- Deploy mais recente ainda aguarda confirmação de build, migrações, seed e arranque.
