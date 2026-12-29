@@ -11,6 +11,10 @@
 - [ ] O utilizador continuará a enviar os restantes PDFs; associar cada ficheiro ao título correcto sem expor ficheiros pagos.
 
 ## Implementação e validação
+- [ ] Na página da conta, apresentar cada livro numa linha horizontal compacta, com o título à esquerda, espaçamento moderado e seta de download alinhada à direita.
+- [ ] Confirmar que a seta inicia o download real do PDF correspondente e não apenas abre uma página ou executa uma acção visual.
+- [ ] Validar o limite de 3 downloads por utilizador, separadamente para cada PDF pago; o quarto download do mesmo PDF deve ser bloqueado sem afectar a quota dos restantes livros.
+- [ ] Confirmar que os dois livros gratuitos continuam separados e sem consumir a quota dos PDFs pagos.
 - [x] Preservar a encomenda pendente e a mesma referência/idempotência entre tentativas de checkout.
 - [x] Preservar o destino de pagamento quando o utilizador precisa de iniciar sessão ou criar conta antes de comprar.
 - [x] Diferenciar falhas de autenticação (401), autorização da loja (403), dados rejeitados (422), conflito de idempotência (409) e falhas de rede no pedido de checkout.
