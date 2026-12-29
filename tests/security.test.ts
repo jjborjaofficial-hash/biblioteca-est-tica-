@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
 import catalogue from "../livros/catalogo.json";
-import { createEpayCheckout, verifyEpaySignature } from "../src/lib/epay";
+import { createEpayCheckout, verifyEpaySignature, verifyEpayWebhookSignature } from "../src/lib/epay";
 import { normalizePhone } from "../src/lib/phone";
 
 test("o catálogo contém exactamente dois livros gratuitos e trinta pagos", () => {
@@ -33,6 +33,19 @@ test("valida assinatura HMAC-SHA256 do callback ePay", () => {
   assert.equal(verifyEpaySignature(body, signature), true);
   assert.equal(verifyEpaySignature(body, "0".repeat(64)), false);
   delete process.env.EPAY_SECRET_KEY;
+});
+
+test("valida assinatura de webhook global com whsec e rejeita replay", () => {
+  const secret = "webhook-test-secret-only";
+  const body = JSON.stringify({ event: "payment.paid" });
+  const timestamp = 1_800_000_000;
+  process.env.EPAY_WEBHOOK_SECRET = secret;
+  const signature = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
+  const header = `t=${timestamp},v1=${signature}`;
+  assert.equal(verifyEpayWebhookSignature(body, header, timestamp), true);
+  assert.equal(verifyEpayWebhookSignature(body, header, timestamp + 301), false);
+  assert.equal(verifyEpayWebhookSignature(body, `t=${timestamp},v1=${"0".repeat(64)}`, timestamp), false);
+  delete process.env.EPAY_WEBHOOK_SECRET;
 });
 
 test("cria pagamento ePay com valor, referência e callback correctos", async () => {
