@@ -1,20 +1,23 @@
 # PENDENTE — BIBLIOTECA DIGITAL
 
 ## Bloqueadores de produção
+- [ ] Revogar a chave ePay sk_live_ e o segredo whsec_ que foram partilhados na conversa; gerar credenciais novas antes de qualquer cobrança real.
+- [ ] Configurar no Render EPAY_SECRET_KEY (chave sk_ nova) e EPAY_WEBHOOK_SECRET (segredo whsec_ novo), sem os colocar no GitHub nem em mensagens.
+- [ ] Tornar o repositório GitHub privado: os quatro PDFs actualmente estão no histórico de um repositório público. Depois de o tornar privado, retirar os PDFs do branch main e migrá-los para armazenamento privado persistente.
 - [ ] A base PostgreSQL actual é gratuita e temporária: migrar para plano persistente ou fazer backup/migração antes de 28-01-2027.
-- [ ] Configurar EPAY_SECRET_KEY com chave sk_test_ no Render; só passar a sk_live_ depois de testar e de a loja estar aprovada.
-- [ ] Configurar armazenamento privado persistente para PDFs; o serviço Free não oferece disco persistente. Não usar repositório público para ficheiros pagos.
-- [ ] Receber os títulos, descrições e PDFs reais dos 32 livros e substituir os nomes provisórios.
+- [ ] Configurar armazenamento privado persistente para PDFs; o serviço Free não oferece disco persistente.
+- [ ] Confirmar quais dos quatro livros serão gratuitos e quais farão parte do pacote pago; obter títulos/descrições finais dos 32 livros.
 - [ ] Receber a identidade visual final do designer e aplicá-la sem ornamentos laterais.
 
 ## Implementação e validação
-- [ ] Confirmar resultado dos testes automatizados e rever o relatório npm audit; corrigir vulnerabilidades com actualizações compatíveis.
+- [ ] Confirmar resultado do deploy que inclui a validação dupla de webhook ePay.
+- [ ] Testar callback individual (X-EducavelPay-Signature) e webhook global (X-Epay-Signature + whsec_).
+- [ ] Testar checkout ePay em sandbox com chave sk_test_ e webhook de teste.
+- [ ] Só depois da validação, configurar a chave de produção e efectuar um teste controlado.
 - [ ] Testar registo, login, logout e sessão em dispositivos diferentes.
-- [ ] Testar pagamento ePay em sandbox com a chave sk_test_.
-- [ ] Testar callback ePay com assinatura válida/inválida, evento repetido, montante incorrecto e transacção desconhecida.
-- [ ] Testar concessão do pacote só após callback pago confirmado.
-- [ ] Testar limite de três downloads por livro, incluindo tentativas concorrentes.
-- [ ] Testar fluxo completo em produção antes de divulgar o link.
+- [ ] Confirmar limite de downloads por livro e por conta (a regra final de dois ou três ainda precisa de confirmação).
+- [ ] Testar concessão do pacote só após confirmação de pagamento, idempotência e rejeição de montante/transacção incorrectos.
+- [ ] Testar PDFs privados e fluxo completo ponta a ponta antes de divulgar a plataforma.
 
 ## Estado
-Código-base implementado no GitHub e serviço Render live. PostgreSQL de teste, migrações e seed de 32 livros concluídos. A plataforma ainda não está pronta para vendas reais: faltam chave ePay, PDFs reais, armazenamento privado persistente, migração para base de dados permanente, identidade visual e testes ponta a ponta.
+Código-base implementado no GitHub e serviço Render live na versão anterior. Integração ePay está em correcção para suportar callback individual e webhook global assinado com segredo whsec_ separado. Nenhuma credencial partilhada na conversa foi gravada no código ou no Render. A plataforma ainda não está pronta para vendas reais.
