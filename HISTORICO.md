@@ -21,3 +21,5 @@
 
 ## 2026-12-30
 - Confirmado acesso administrativo de escrita à branch `main` através da integração GitHub da conta JJB; teste registado por commit directo no histórico. Nenhum token ou segredo foi incluído no repositório.
+
+- Preparado workflow GitHub Actions para extrair automaticamente a primeira página dos três PDFs seleccionados (O homem mais rico da Babilónia, Pai Rico, Pai Pobre e A arte de pensar claramente), converter para WebP optimizado e publicar as capas no frontend sem transferir binários pelo chat. Execução e validação das imagens/deploy ficam dependentes da execução bem-sucedida do workflow.

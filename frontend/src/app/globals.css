@@ -186,3 +186,10 @@ nav .brand-lockup { margin-right:auto; }
 .download-unavailable,.download-exhausted { flex:none; max-width:110px; color:var(--muted); font-size:.72rem; font-weight:700; text-align:right; }
 .download-exhausted { color:#b45309; }
 @media (max-width:520px) { .account-book-row { padding:13px; gap:10px; } .download-action { width:42px; height:42px; } }
+
+/* Capas reais dos três títulos em destaque; a animação original dos livros mantém-se. */
+.book-stack .featured-cover { background-size:cover; background-position:center top; background-repeat:no-repeat; overflow:hidden; }
+.book-stack .featured-cover:after { content:none; }
+.book-stack .featured-cover-babilonia { background-image:url('/images/capas/o-homem-mais-rico-da-babilonia.webp'); }
+.book-stack .featured-cover-pai-rico { background-image:url('/images/capas/pai-rico-pai-pobre.webp'); }
+.book-stack .featured-cover-pensar { background-image:url('/images/capas/a-arte-de-pensar-claramente.webp'); }

@@ -26,7 +26,7 @@ export default async function HomePage() {
             {!user && <Link className="button-secondary" href="/registar">Criar conta grátis</Link>}
           </div>
         </div>
-        <div className="hero-art" aria-hidden="true"><div className="book-stack"><span/><span/><span/></div></div>
+        <div className="hero-art" aria-hidden="true"><div className="book-stack"><span className="featured-cover featured-cover-babilonia"/><span className="featured-cover featured-cover-pai-rico"/><span className="featured-cover featured-cover-pensar"/></div></div>
       </section>
       <div className="stats-row">
         <div className="stat"><strong>{free.length}</strong><span>livros gratuitos</span></div>

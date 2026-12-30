@@ -13,7 +13,7 @@ export default async function CataloguePage() {
     <main>
       <section className="hero">
         <div><span className="eyebrow">Explora · Aprende · Cresce</span><h1>O teu próximo livro está aqui.</h1><p>Consulta os títulos disponíveis e escolhe como queres começar a tua biblioteca.</p><div className="hero-actions"><Link className="button" href={user ? "/pagamento" : "/registar"}>Desbloquear 30 livros · {BUNDLE_PRICE_MZN} MT</Link></div></div>
-        <div className="hero-art" aria-hidden="true"><div className="book-stack"><span/><span/><span/></div></div>
+        <div className="hero-art" aria-hidden="true"><div className="book-stack"><span className="featured-cover featured-cover-babilonia"/><span className="featured-cover featured-cover-pai-rico"/><span className="featured-cover featured-cover-pensar"/></div></div>
       </section>
       <section>
         <div className="section-heading"><div><h2>Livros gratuitos</h2><p>Disponíveis sem comprar o pacote.</p></div><span className="pill">{free.length} livros</span></div>

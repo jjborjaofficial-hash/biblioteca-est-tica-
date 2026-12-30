@@ -47,3 +47,5 @@
 
 ## Estado
 Código-base implementado no GitHub. Frontend e backend estão separados e os dois serviços fizeram deploy LIVE, incluindo a limpeza das variáveis do frontend e o adaptador de armazenamento privado. A plataforma não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O utilizador mantém o repositório público enquanto termina os uploads; não alterar a visibilidade sem autorização.
+
+- [ ] Executar e validar o workflow GitHub Actions de extracção das três capas reais; confirmar os três WebP gerados, a integração visual e o deploy Render.
