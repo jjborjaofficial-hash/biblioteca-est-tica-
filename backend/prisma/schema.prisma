@@ -12,6 +12,12 @@ enum OrderStatus {
   PAID
   FAILED
   CANCELLED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  EPAY
+  DEBITOPAY
 }
 
 model User {
@@ -46,12 +52,14 @@ model Order {
   user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   amountMzn             Int
   status                OrderStatus @default(PENDING)
+  provider              PaymentProvider @default(EPAY)
   providerTransactionId String?     @unique
   paymentUrl            String?
   createdAt             DateTime    @default(now())
   paidAt                DateTime?
   events                PaymentEvent[]
   @@index([userId, status])
+  @@index([provider, status])
 }
 
 model Entitlement {
