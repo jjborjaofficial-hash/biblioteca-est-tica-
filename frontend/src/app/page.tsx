@@ -50,14 +50,14 @@ export default async function HomePage() {
         </article>)}</div>
       </section>
       <section className="panel">
-        <div className="section-heading"><div><span className="price-tag">Uma compra · 30 livros</span><h2>Desbloqueia a colecção completa</h2><p>Um único pagamento dá-te acesso a todos os 30 PDFs do pacote.</p></div></div>
+        <div className="section-heading"><div><span className="price-tag">Uma compra · {paid.length} livros</span><h2>Desbloqueia a colecção completa</h2><p>Um único pagamento dá-te acesso a todos os 30 PDFs do pacote.</p></div></div>
         <div className="feature-grid">
-          <div className="feature"><div className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 5.5c3.5-1.2 6.5-.6 9 1.5v13c-2.5-2.1-5.5-2.7-9-1.5v-13Zm18 0c-3.5-1.2-6.5-.6-9 1.5v13c2.5-2.1 5.5-2.7 9-1.5v-13Z"/></svg></div><h3>30 livros incluídos</h3><p>Escolhe livremente qualquer livro do catálogo pago.</p></div>
+          <div className="feature"><div className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 5.5c3.5-1.2 6.5-.6 9 1.5v13c-2.5-2.1-5.5-2.7-9-1.5v-13Zm18 0c-3.5-1.2-6.5-.6-9 1.5v13c2.5-2.1 5.5-2.7 9-1.5v-13Z"/></svg></div><h3>{paid.length} livros incluídos</h3><p>Escolhe livremente qualquer livro do catálogo pago.</p></div>
           <div className="feature"><div className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg></div><h3>3 downloads por PDF</h3><p>Cada livro tem o seu próprio limite, independente dos restantes.</p></div>
           <div className="feature"><div className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></div><h3>Acesso na tua conta</h3><p>Entra novamente a partir de outros dispositivos e consulta a tua colecção.</p></div>
         </div>
         <div className="hero-actions" style={{marginTop:24}}>
-          <Link className="button" href={user ? "/pagamento" : "/registar"}>Adquirir os 30 livros por {BUNDLE_PRICE_MZN} MT</Link>
+          <Link className="button" href={user ? "/pagamento" : "/registar"}>Adquirir a colecção por {BUNDLE_PRICE_MZN} MT</Link>
           <Link href="/catalogo">Ver os títulos incluídos</Link>
         </div>
       </section>
@@ -65,7 +65,7 @@ export default async function HomePage() {
         <h2>Como funciona</h2>
         <div className="feature-grid">
           <div className="feature"><div className="feature-icon">01</div><h3>Cria a tua conta</h3><p>Regista o teu nome, telefone e palavra-passe.</p></div>
-          <div className="feature"><div className="feature-icon">02</div><h3>Escolhe a colecção</h3><p>Experimenta os livros gratuitos ou compra o pacote de 30.</p></div>
+          <div className="feature"><div className="feature-icon">02</div><h3>Escolhe a colecção</h3><p>Experimenta os livros gratuitos ou compra a colecção completa.</p></div>
           <div className="feature"><div className="feature-icon">03</div><h3>Lê e descarrega</h3><p>Após a confirmação do pagamento, os 30 livros ficam desbloqueados.</p></div>
         </div>
       </section>
