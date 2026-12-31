@@ -47,3 +47,11 @@
 - Configurada a variável `DEBITOPAY_WALLET_CODE=43583` no serviço backend Render; foi iniciado o deploy `dep-dcr7r97b9u1s73ceq30g` a partir do commit `cc7e8a2c430fb9e04817d296b75e7a7c1a446eb5`.
 - Esta configuração regista a decisão operacional do utilizador; não prova por si só que a Debito Pay aceite o Wallet ID como `wallet_code`. A confirmação depende de um checkout de teste, sem cobrança real.
 - A listagem de variáveis directas ainda não mostra `DEBITOPAY_API_KEY` nem `DEBITOPAY_WEBHOOK_SECRET`; confirmar se estão herdadas de um grupo de ambiente ou configurá-las no backend antes do teste completo.
+
+## 2026-12-31 — Checkout transparente Visa/Mastercard
+- Criada a página dedicada `/checkout/cartao` com resumo do pacote de 99 MT, identificação do comprador e campos Visa/Mastercard.
+- Integrada a sessão transparente oficial Debito Pay: o backend pede `checkout_mode: transparent` e devolve ao browser apenas os metadados da sessão bancária, nunca a API key.
+- O formulário usa o script seguro de sessão do processador, campos read-only montados pelo fornecedor e fluxo 3D Secure (`init_3ds`, `authenticate_3ds`, `pay`).
+- O frontend consulta o endpoint de estado e só apresenta o pacote como desbloqueado após confirmação do servidor; o webhook e a reconciliação existentes continuam a ser a fonte de verdade.
+- ePay permanece disponível como alternativa. Nenhuma cobrança real foi iniciada.
+- Deploy, presença das credenciais Debito Pay no Render, autorização do domínio e teste sandbox continuam pendentes; não considerar o checkout pronto para vendas até validar estes pontos.
