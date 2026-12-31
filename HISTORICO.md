@@ -40,3 +40,10 @@
 - A listagem de variáveis directas do serviço backend não mostrou `DEBITOPAY_API_KEY`, `DEBITOPAY_WALLET_CODE` nem `DEBITOPAY_WEBHOOK_SECRET`; variáveis herdadas de grupos ligados não aparecem nessa listagem. A configuração efectiva ainda precisa de confirmação no Render.
 - O webhook está configurado como activo no painel, mas ainda não há entrega de teste confirmada nem HTTP 200 registado.
 - Não foi iniciada qualquer cobrança real.
+
+
+## 2026-12-31 — Configuração Debito Pay por decisão do utilizador
+- O utilizador autorizou reutilizar o identificador `43583` que aparece associado à carteira Biblioteca Estática nos prints, sem procurar um segundo código.
+- Configurada a variável `DEBITOPAY_WALLET_CODE=43583` no serviço backend Render; foi iniciado o deploy `dep-dcr7r97b9u1s73ceq30g` a partir do commit `cc7e8a2c430fb9e04817d296b75e7a7c1a446eb5`.
+- Esta configuração regista a decisão operacional do utilizador; não prova por si só que a Debito Pay aceite o Wallet ID como `wallet_code`. A confirmação depende de um checkout de teste, sem cobrança real.
+- A listagem de variáveis directas ainda não mostra `DEBITOPAY_API_KEY` nem `DEBITOPAY_WEBHOOK_SECRET`; confirmar se estão herdadas de um grupo de ambiente ou configurá-las no backend antes do teste completo.
