@@ -98,7 +98,7 @@ export async function createDebitopayCardCheckout(input: {
     }
     const scriptUrl = new URL(s.session_js_url);
     const payUrl = new URL(s.pay_url);
-    if (scriptUrl.protocol !== "https:" || !scriptUrl.hostname.endsWith("debitopay.com") ||
+    if (scriptUrl.protocol !== "https:" || !(scriptUrl.hostname === "debitopay.com" || scriptUrl.hostname.endsWith(".debitopay.com")) ||
         payUrl.protocol !== "https:" || payUrl.hostname !== "api.debitopay.com" ||
         scriptUrl.username || scriptUrl.password || payUrl.username || payUrl.password) {
       throw new Error("DEBITOPAY_CARD_SESSION_URL_INVALID");
