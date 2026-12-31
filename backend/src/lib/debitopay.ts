@@ -32,7 +32,7 @@ export async function createDebitopayCardCheckout(input: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         Accept: "application/json",
-        "Idempotency-Key": input.reference,
+        "X-Idempotency-Key": input.reference,
       },
       body: JSON.stringify({
         action: "process",
