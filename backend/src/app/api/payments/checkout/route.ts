@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     where: { userId: user.id, amountMzn: BUNDLE_PRICE_MZN, status: "PENDING", provider },
     orderBy: { createdAt: "desc" },
   });
-  if (pendingOrder?.paymentUrl) return NextResponse.json({ checkoutUrl: pendingOrder.paymentUrl });
+  if (pendingOrder?.paymentUrl && provider === "EPAY") return NextResponse.json({ checkoutUrl: pendingOrder.paymentUrl });
 
   const order = pendingOrder ?? await prisma.order.create({
     data: { reference: randomUUID(), userId: user.id, amountMzn: BUNDLE_PRICE_MZN, provider },
@@ -42,7 +42,8 @@ export async function POST(req: Request) {
           amountMzn: order.amountMzn,
           customerName: user.name,
           customerEmail: body.customerEmail!,
-          returnUrl: `${appUrl.replace(/\/$/, "")}/conta`,
+          returnUrl: `${appUrl.replace(/\/$/, "")}/pagamento?retorno=debitopay`,
+          transparent: true,
         })
       : await createEpayCheckout({
           reference: order.reference,
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
       where: { id: order.id },
       data: { providerTransactionId: payment.paymentId, paymentUrl: payment.paymentUrl },
     });
-    return NextResponse.json({ checkoutUrl: payment.paymentUrl });
+    return NextResponse.json({ checkoutUrl: payment.paymentUrl, cardSession: provider === "DEBITOPAY" ? payment.cardSession : undefined });
   } catch (error) {
     const code = error instanceof Error ? error.message : "CHECKOUT_UNKNOWN_ERROR";
     console.error("[checkout] Falha ao criar pagamento", { provider, code, orderReference: order.reference });
@@ -68,6 +69,8 @@ export async function POST(req: Request) {
       DEBITOPAY_INVALID_RESPONSE: "A Debito Pay não devolveu os dados de checkout esperados.",
       DEBITOPAY_CHECKOUT_URL_INVALID: "O endereço de checkout devolvido não passou a validação de segurança.",
       DEBITOPAY_RETURN_URL_INVALID: "O endereço de retorno deve usar HTTPS.",
+      DEBITOPAY_CARD_SESSION_INVALID: "A Debito Pay não devolveu a sessão segura do formulário de cartão.",
+      DEBITOPAY_CARD_SESSION_URL_INVALID: "A Debito Pay devolveu um endereço de sessão inválido.",
     };
     return NextResponse.json({
       error: messages[code] || (code.startsWith("DEBITOPAY_HTTP_")
