@@ -96,11 +96,29 @@ export async function createDebitopayCardCheckout(input: {
         Number(s.amount) !== input.amountMzn || s.currency !== "MZN") {
       throw new Error("DEBITOPAY_CARD_SESSION_INVALID");
     }
-    const scriptUrl = new URL(s.session_js_url);
-    const payUrl = new URL(s.pay_url);
-    if (scriptUrl.protocol !== "https:" || !(scriptUrl.hostname === "debitopay.com" || scriptUrl.hostname.endsWith(".debitopay.com")) ||
-        payUrl.protocol !== "https:" || payUrl.hostname !== "api.debitopay.com" ||
-        scriptUrl.username || scriptUrl.password || payUrl.username || payUrl.password) {
+    let scriptUrl: URL;
+    let payUrl: URL;
+    try {
+      scriptUrl = new URL(s.session_js_url);
+      payUrl = new URL(s.pay_url);
+    } catch {
+      console.error("[DebitoPay] Invalid card session URL syntax");
+      throw new Error("DEBITOPAY_CARD_SESSION_URL_INVALID");
+    }
+    const scriptHostAllowed = scriptUrl.hostname === "debitopay.com" || scriptUrl.hostname.endsWith(".debitopay.com");
+    const payHostAllowed = payUrl.hostname === "api.debitopay.com";
+    const secureUrls = scriptUrl.protocol === "https:" && payUrl.protocol === "https:" &&
+      !scriptUrl.username && !scriptUrl.password && !payUrl.username && !payUrl.password;
+    if (!secureUrls || !scriptHostAllowed || !payHostAllowed) {
+      console.error("[DebitoPay] Card session URL rejected", {
+        scriptProtocol: scriptUrl.protocol,
+        scriptHost: scriptUrl.hostname,
+        payProtocol: payUrl.protocol,
+        payHost: payUrl.hostname,
+        scriptHostAllowed,
+        payHostAllowed,
+        secureUrls,
+      });
       throw new Error("DEBITOPAY_CARD_SESSION_URL_INVALID");
     }
     cardSession = {
