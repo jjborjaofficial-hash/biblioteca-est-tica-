@@ -15,6 +15,7 @@ export async function createDebitopayCardCheckout(input: {
   customerName: string;
   customerEmail: string;
   returnUrl: string;
+  transparent?: boolean;
 }) {
   const apiKey = required("DEBITOPAY_API_KEY");
   const walletCode = required("DEBITOPAY_WALLET_CODE");
@@ -46,6 +47,7 @@ export async function createDebitopayCardCheckout(input: {
         customer_name: input.customerName,
         customer_email: input.customerEmail,
         return_url: input.returnUrl,
+        ...(input.transparent ? { checkout_mode: "transparent" } : {}),
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
@@ -60,6 +62,17 @@ export async function createDebitopayCardCheckout(input: {
     payment_id?: string;
     checkout_url?: string;
     status?: string;
+    checkout_mode?: string;
+    card_session?: {
+      session_id?: string;
+      order_id?: string;
+      session_js_url?: string;
+      merchant_id?: string;
+      amount?: number;
+      currency?: string;
+      pay_url?: string;
+      expires_in_minutes?: number;
+    };
   };
   if (!response.ok || payload.success === false) {
     console.error("[DebitoPay] Checkout rejected", { status: response.status, code: payload.error });
@@ -72,7 +85,31 @@ export async function createDebitopayCardCheckout(input: {
       checkout.username || checkout.password) {
     throw new Error("DEBITOPAY_CHECKOUT_URL_INVALID");
   }
-  return { paymentId: payload.payment_id, paymentUrl: checkout.toString() };
+  let cardSession: {
+    sessionId: string; orderId: string; sessionJsUrl: string; merchantId: string;
+    amount: number; currency: string; payUrl: string; expiresInMinutes: number;
+  } | undefined;
+  if (input.transparent) {
+    const s = payload.card_session;
+    if (payload.checkout_mode !== "transparent" || !s?.session_id || !s.order_id ||
+        !s.session_js_url || !s.merchant_id || !s.pay_url ||
+        Number(s.amount) !== input.amountMzn || s.currency !== "MZN") {
+      throw new Error("DEBITOPAY_CARD_SESSION_INVALID");
+    }
+    const scriptUrl = new URL(s.session_js_url);
+    const payUrl = new URL(s.pay_url);
+    if (scriptUrl.protocol !== "https:" || !scriptUrl.hostname.endsWith("debitopay.com") ||
+        payUrl.protocol !== "https:" || payUrl.hostname !== "api.debitopay.com" ||
+        scriptUrl.username || scriptUrl.password || payUrl.username || payUrl.password) {
+      throw new Error("DEBITOPAY_CARD_SESSION_URL_INVALID");
+    }
+    cardSession = {
+      sessionId: s.session_id, orderId: s.order_id, sessionJsUrl: scriptUrl.toString(),
+      merchantId: s.merchant_id, amount: Number(s.amount), currency: s.currency,
+      payUrl: payUrl.toString(), expiresInMinutes: Number(s.expires_in_minutes || 55),
+    };
+  }
+  return { paymentId: payload.payment_id, paymentUrl: checkout.toString(), cardSession };
 }
 
 export function verifyDebitopayWebhook(
