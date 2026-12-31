@@ -222,11 +222,11 @@ export function DebitopayCardCheckout({ customerName }: { customerName: string }
           <label htmlFor="cardholder-name">Nome impresso no cartão</label>
           <input id="cardholder-name" readOnly value={cardholder} autoComplete="cc-name" />
           <label htmlFor="card-number">Número do cartão</label>
-          <input id="card-number" readOnly autoComplete="cc-number" placeholder=" " />
+          <input id="card-number" readOnly autoComplete="off" placeholder=" " />
           <div className="card-fields-row">
-            <div><label htmlFor="expiry-month">Mês de validade</label><input id="expiry-month" readOnly autoComplete="cc-exp-month" placeholder="MM" /></div>
-            <div><label htmlFor="expiry-year">Ano de validade</label><input id="expiry-year" readOnly autoComplete="cc-exp-year" placeholder="AAAA" /></div>
-            <div><label htmlFor="security-code">CVV</label><input id="security-code" readOnly autoComplete="cc-csc" placeholder=" " /></div>
+            <div><label htmlFor="expiry-month">Mês de validade</label><input id="expiry-month" readOnly autoComplete="off" placeholder="MM" /></div>
+            <div><label htmlFor="expiry-year">Ano de validade</label><input id="expiry-year" readOnly autoComplete="off" placeholder="AAAA" /></div>
+            <div><label htmlFor="security-code">CVV</label><input id="security-code" readOnly autoComplete="off" placeholder=" " /></div>
           </div>
         </div>
         <button type="button" onClick={submitCard} disabled={!ready || busy}>{busy ? "A processar…" : "Pagar 99 MT com Visa/Mastercard"}</button>
