@@ -94,7 +94,7 @@ export async function POST(req: Request) {
         });
       } else {
         await tx.order.updateMany({
-          where: { id: order.id, status: "PAID" },
+          where: { id: order.id, status: { in: ["PENDING", "FAILED", "PAID"] } },
           data: { status: "REFUNDED" },
         });
         const otherPaidOrders = await tx.order.count({
