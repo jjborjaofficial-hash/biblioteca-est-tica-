@@ -21,7 +21,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Inicia sessão para consultar o pagamento." }, { status: 401 });
 
   const order = await prisma.order.findFirst({
-    where: { userId: user.id, status: { in: ["PENDING", "PAID"] }, providerTransactionId: { not: null } },
+    where: { userId: user.id, provider: "EPAY", status: { in: ["PENDING", "PAID"] }, providerTransactionId: { not: null } },
     orderBy: { createdAt: "desc" },
   });
   if (!order) return NextResponse.json({ status: "none" });
