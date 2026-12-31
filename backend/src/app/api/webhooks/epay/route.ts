@@ -73,6 +73,7 @@ export async function POST(req: Request) {
     await prisma.$transaction(async tx => {
       const order = await tx.order.findUnique({ where: { reference: payment.external_reference! } });
       if (!order) throw new Error("ORDER_NOT_FOUND");
+      if (order.provider !== "EPAY") throw new Error("PROVIDER_MISMATCH");
       if (order.providerTransactionId !== payment.id) throw new Error("PAYMENT_ID_MISMATCH");
       if (amountCents !== order.amountMzn * 100) throw new Error("AMOUNT_MISMATCH");
 
