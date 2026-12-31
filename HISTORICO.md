@@ -55,3 +55,6 @@
 - O frontend consulta o endpoint de estado e só apresenta o pacote como desbloqueado após confirmação do servidor; o webhook e a reconciliação existentes continuam a ser a fonte de verdade.
 - ePay permanece disponível como alternativa. Nenhuma cobrança real foi iniciada.
 - Deploy, presença das credenciais Debito Pay no Render, autorização do domínio e teste sandbox continuam pendentes; não considerar o checkout pronto para vendas até validar estes pontos.
+
+- Deploy da página de checkout transparente concluído no Render em 2026-12-31: frontend LIVE no deploy `dep-dcr7ufh2i80s73abne50` (commit `e5078eb8d79526e5bad4cbcd7d6a3b436ba0d3b5`); backend LIVE no deploy `dep-dcr7u8kl7ioc73bd0g20` (commit `d63fcd6f5b68a9b944861708841d0d9c924875a4`). Os dois builds passaram na compilação e verificação de tipos; backend iniciou sem migrações pendentes e sincronizou 2 livros gratuitos + 30 pagos.
+- O teste de checkout com a Debito Pay não foi executado: a listagem de variáveis directas do backend não apresenta `DEBITOPAY_API_KEY` nem `DEBITOPAY_WEBHOOK_SECRET` (não é possível verificar grupos ligados por esta integração). Nenhuma cobrança foi iniciada.
