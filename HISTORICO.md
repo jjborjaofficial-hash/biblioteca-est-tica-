@@ -31,3 +31,12 @@
 - Eventos de pagamento são processados de forma idempotente; `payment.completed` desbloqueia os livros pagos activos já existentes, `payment.failed` marca a encomenda falhada e `payment.refunded` marca o reembolso e retira o acesso pago quando não existe outra encomenda paga.
 - Adicionada reconciliação de estado por API como alternativa ao webhook; o processamento ePay foi isolado para não aceitar eventos da Debito Pay.
 - O código público de cinco dígitos da carteira, API key e webhook secret continuam por configurar no Render; não foram inventados nem gravados no GitHub. Deploy e teste de entrega ainda por confirmar.
+
+
+## 2026-12-31 — Verificação adicional Debito Pay
+- Confirmado no Render que o backend está LIVE no commit `24d21d3f01956733d7b22c1cf3da01c06d9bb590` (deploy `dep-dcr1aiivcj2c73d7s86g`), com build e deploy concluídos com sucesso.
+- Consultada a documentação oficial da API: `wallet_id` interno e `wallet_code` público de cinco dígitos são campos distintos; a API não deve receber o Wallet ID como substituto do código público.
+- O Wallet ID `43583` aparece no painel enviado associado à carteira Visa/Mastercard da Biblioteca Estática, mas ainda falta obter o `wallet_code` público nos detalhes da carteira.
+- A listagem de variáveis directas do serviço backend não mostrou `DEBITOPAY_API_KEY`, `DEBITOPAY_WALLET_CODE` nem `DEBITOPAY_WEBHOOK_SECRET`; variáveis herdadas de grupos ligados não aparecem nessa listagem. A configuração efectiva ainda precisa de confirmação no Render.
+- O webhook está configurado como activo no painel, mas ainda não há entrega de teste confirmada nem HTTP 200 registado.
+- Não foi iniciada qualquer cobrança real.
