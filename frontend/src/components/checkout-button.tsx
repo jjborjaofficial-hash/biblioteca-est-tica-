@@ -1,22 +1,23 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Provider = "EPAY" | "DEBITOPAY";
 
 export function CheckoutButton() {
+  const router = useRouter();
   const [provider, setProvider] = useState<Provider>("EPAY");
-  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function start() {
+  async function startEpay() {
     setBusy(true);
     setMessage("");
     try {
       const r = await fetch("/api/payments/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider, customerEmail: email.trim() }),
+        body: JSON.stringify({ provider: "EPAY" }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Pagamento indisponível.");
@@ -35,13 +36,12 @@ export function CheckoutButton() {
       <button type="button" className={provider === "EPAY" ? "" : "button-secondary"} onClick={() => setProvider("EPAY")} aria-pressed={provider === "EPAY"}>M-Pesa / ePay</button>
       <button type="button" className={provider === "DEBITOPAY" ? "" : "button-secondary"} onClick={() => setProvider("DEBITOPAY")} aria-pressed={provider === "DEBITOPAY"}>Visa / Mastercard</button>
     </div>
-    {provider === "DEBITOPAY" && <label className="checkout-email">
-      Email para o checkout do cartão
-      <input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="teu@email.com" />
-    </label>}
-    <button onClick={start} disabled={busy || (provider === "DEBITOPAY" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))}>
-      {busy ? "A preparar…" : provider === "EPAY" ? "Continuar com ePay — 99 MT" : "Continuar com Visa/Mastercard — 99 MT"}
-    </button>
+    {provider === "DEBITOPAY" ? <>
+      <p className="small-note">Preenche os teus dados e os dados do cartão numa página segura da Biblioteca Digital.</p>
+      <button type="button" onClick={() => router.push("/checkout/cartao")}>Preencher dados e pagar com cartão — 99 MT</button>
+    </> : <button type="button" onClick={startEpay} disabled={busy}>
+      {busy ? "A preparar…" : "Continuar com ePay — 99 MT"}
+    </button>}
     {message && <p className="notice" role="status">{message}</p>}
   </div>;
 }
