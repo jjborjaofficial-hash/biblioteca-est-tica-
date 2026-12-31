@@ -23,3 +23,11 @@
 - Confirmado acesso administrativo de escrita à branch `main` através da integração GitHub da conta JJB; teste registado por commit directo no histórico. Nenhum token ou segredo foi incluído no repositório.
 
 - Preparado workflow GitHub Actions para extrair automaticamente a primeira página dos três PDFs seleccionados (O homem mais rico da Babilónia, Pai Rico, Pai Pobre e A arte de pensar claramente), converter para WebP optimizado e publicar as capas no frontend sem transferir binários pelo chat. Execução e validação das imagens/deploy ficam dependentes da execução bem-sucedida do workflow.
+
+## 2026-12-31 — Integração Debito Pay
+- Criado fornecedor de pagamento DEBITOPAY separado da ePay, com migração Prisma e distinção do fornecedor por encomenda.
+- Adicionado checkout Visa/Mastercard via endpoint oficial `payment-orchestrator`, com email do cliente e idempotência por referência.
+- Criado endpoint `/api/webhooks/debitopay` com verificação HMAC-SHA256 sobre timestamp + corpo bruto, comparação em tempo constante e protecção anti-replay.
+- Eventos de pagamento são processados de forma idempotente; `payment.completed` desbloqueia os livros pagos activos já existentes, `payment.failed` marca a encomenda falhada e `payment.refunded` marca o reembolso e retira o acesso pago quando não existe outra encomenda paga.
+- Adicionada reconciliação de estado por API como alternativa ao webhook; o processamento ePay foi isolado para não aceitar eventos da Debito Pay.
+- O código público de cinco dígitos da carteira, API key e webhook secret continuam por configurar no Render; não foram inventados nem gravados no GitHub. Deploy e teste de entrega ainda por confirmar.
