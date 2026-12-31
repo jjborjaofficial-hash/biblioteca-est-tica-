@@ -217,3 +217,27 @@ nav .brand-lockup { margin-right:auto; }
 @keyframes fan-book-7 { 0%,100% { transform:rotate(30deg) translateY(0) } 50% { transform:rotate(27deg) translateY(-3px) } }
 @media (max-width:760px) { .hero-art { min-height:190px; } .book-stack { width:390px; max-width:none; transform:scale(.76); transform-origin:top center; } }
 @media (prefers-reduced-motion:reduce) { .book-stack .featured-cover { animation:none !important; } }
+
+/* Dedicated, responsive Visa/Mastercard checkout. */
+.card-checkout-page { padding:clamp(22px,4vw,38px); }
+.card-checkout-layout { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:28px; margin:26px 0; align-items:start; }
+.card-checkout-product,.card-checkout-form { min-width:0; padding:22px; border:1px solid var(--line); border-radius:18px; background:#fff; }
+.card-checkout-product { background:linear-gradient(145deg,#fafaff,#f5fffc); }
+.card-checkout-product h2,.card-checkout-form h2 { font-size:1.15rem; }
+.card-checkout-total { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:18px; margin-top:22px; border-top:1px solid var(--line); }
+.card-checkout-total strong,.card-session-summary strong { color:var(--primary); font:800 2rem Manrope,sans-serif; }
+.card-checkout-form form { max-width:none; }
+.card-checkout-form input { margin-bottom:15px; }
+.card-checkout-form button { width:100%; }
+.card-session-summary { display:grid; gap:3px; margin:18px 0; padding:16px; border:1px solid #dcdcff; border-radius:14px; background:#fafaff; }
+.card-session-summary span { color:var(--muted); font-weight:700; font-size:.86rem; }
+.card-session-summary small { line-height:1.45; }
+.card-fields { margin:20px 0; }
+.card-fields label { display:block; font-size:.88rem; }
+.card-fields input { min-height:50px; }
+.card-fields-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.card-fields-row input { min-width:0; }
+.card-checkout .small-note,.card-checkout-page .small-note { font-size:.82rem; color:var(--muted); }
+.three-ds-panel { margin:22px 0; padding:16px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.three-ds-panel iframe { display:block; width:100%; min-height:420px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+@media (max-width:760px) { .card-checkout-layout { grid-template-columns:1fr; gap:16px; } .card-fields-row { gap:7px; } .card-fields-row input { padding:12px 8px; } }
