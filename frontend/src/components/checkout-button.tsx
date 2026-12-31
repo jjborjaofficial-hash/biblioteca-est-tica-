@@ -31,17 +31,21 @@ export function CheckoutButton() {
   }
 
   return <div className="checkout-options">
-    <p><strong>Escolhe como pretendes pagar:</strong></p>
-    <div role="group" aria-label="Método de pagamento" className="hero-actions">
-      <button type="button" className={provider === "EPAY" ? "" : "button-secondary"} onClick={() => setProvider("EPAY")} aria-pressed={provider === "EPAY"}>M-Pesa / ePay</button>
-      <button type="button" className={provider === "DEBITOPAY" ? "" : "button-secondary"} onClick={() => setProvider("DEBITOPAY")} aria-pressed={provider === "DEBITOPAY"}>Visa / Mastercard</button>
+    <h2>Escolhe como queres pagar</h2>
+    <p className="small-note">Selecciona uma das duas opções para continuar.</p>
+    <div className="payment-method-grid">
+      <button type="button" className={provider === "EPAY" ? "payment-method selected" : "payment-method"} onClick={() => setProvider("EPAY")} aria-pressed={provider === "EPAY"}>
+        <span className="payment-method-kicker">PAGAMENTOS NACIONAIS</span>
+        <strong>M-Pesa ou e-Mola</strong>
+        <small>Processamento através da ePay</small>
+      </button>
+      <button type="button" className={provider === "DEBITOPAY" ? "payment-method selected" : "payment-method"} onClick={() => setProvider("DEBITOPAY")} aria-pressed={provider === "DEBITOPAY"}>
+        <span className="payment-method-kicker">PAGAMENTOS NACIONAIS E INTERNACIONAIS</span>
+        <strong>Visa ou Mastercard</strong>
+        <small>Processamento através da Debito Pay</small>
+      </button>
     </div>
-    {provider === "DEBITOPAY" ? <>
-      <p className="small-note">Preenche os teus dados e os dados do cartão numa página segura da Biblioteca Digital.</p>
-      <button type="button" onClick={() => router.push("/checkout/cartao")}>Preencher dados e pagar com cartão — 99 MT</button>
-    </> : <button type="button" onClick={startEpay} disabled={busy}>
-      {busy ? "A preparar…" : "Continuar com ePay — 99 MT"}
-    </button>}
+    {provider === "DEBITOPAY" ? <button type="button" className="payment-continue" onClick={() => router.push("/checkout/cartao")}>Continuar com Visa/Mastercard · 99 MT</button> : <button type="button" className="payment-continue" onClick={startEpay} disabled={busy}>{busy ? "A preparar…" : "Continuar com M-Pesa/e-Mola · 99 MT"}</button>}
     {message && <p className="notice" role="status">{message}</p>}
   </div>;
 }
