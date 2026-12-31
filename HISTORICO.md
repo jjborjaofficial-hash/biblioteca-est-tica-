@@ -58,3 +58,14 @@
 
 - Deploy da página de checkout transparente concluído no Render em 2026-12-31: frontend LIVE no deploy `dep-dcr7ufh2i80s73abne50` (commit `e5078eb8d79526e5bad4cbcd7d6a3b436ba0d3b5`); backend LIVE no deploy `dep-dcr7u8kl7ioc73bd0g20` (commit `d63fcd6f5b68a9b944861708841d0d9c924875a4`). Os dois builds passaram na compilação e verificação de tipos; backend iniciou sem migrações pendentes e sincronizou 2 livros gratuitos + 30 pagos.
 - O teste de checkout com a Debito Pay não foi executado: a listagem de variáveis directas do backend não apresenta `DEBITOPAY_API_KEY` nem `DEBITOPAY_WEBHOOK_SECRET` (não é possível verificar grupos ligados por esta integração). Nenhuma cobrança foi iniciada.
+
+
+## 2026-12-31 — Simplificação do percurso da Biblioteca Digital
+- A página inicial foi reorganizada para destacar primeiro os 2 PDFs gratuitos e apresentar o pacote pago de forma compacta, com ligação para uma página dedicada.
+- Criada a página `/lote`, com a lista dos PDFs pagos, preço único de 99 MT e botão para iniciar a aquisição.
+- O catálogo foi simplificado para evitar apresentar uma lista extensa de livros pagos na página principal.
+- As páginas de login e registo passaram a apresentar os dois livros gratuitos antes do formulário, mantendo o acesso/criação de conta no mesmo ecrã.
+- Corrigido o retorno ao livro pretendido depois da autenticação.
+- As opções de pagamento foram separadas por finalidade: ePay para M-Pesa/e-Mola (nacionais) e Debito Pay para Visa/Mastercard (nacionais e internacionais).
+- A opção de descarregar os livros individualmente já existe na conta; o download agregado num único ficheiro ZIP ainda não foi implementado nem testado.
+- Commits principais: `06e9ef9` (homepage), `d4518c9` (página do lote), `5140971` (login), `3ad86d4` (retorno de autenticação do livro), `7ec516b` (opções de pagamento), `43be169` (catálogo), `660c4f8` (registo) e `edc6c23` (estilos).
