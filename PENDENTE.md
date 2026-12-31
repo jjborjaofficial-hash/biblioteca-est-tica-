@@ -57,8 +57,8 @@ Código-base implementado no GitHub. Frontend e backend estão separados e os do
 - [x] Pagamento confirmado atribui os livros pagos activos existentes na base de dados; não cria nem substitui PDFs. A quota de downloads continua independente por livro.
 - [x] Adicionado tratamento de falha e reembolso; eventos de payout são autenticados e reconhecidos, mas não alteram compras de livros.
 - [x] Adicionada reconciliação de estado pela API Debito Pay, para o caso de o webhook atrasar.
-- [ ] Configurar no serviço backend do Render `DEBITOPAY_API_KEY` (sk_live), `DEBITOPAY_WALLET_CODE` (código público de cinco dígitos) e `DEBITOPAY_WEBHOOK_SECRET` (whsec gerado no painel).
-- [ ] Obter/confirmar no detalhe da carteira o `wallet_code` público de cinco dígitos da Visa/Mastercard. A documentação oficial distingue `wallet_id` interno de `wallet_code`; não usar o Wallet ID 43583 como substituto.
+- [x] Configurado no Render `DEBITOPAY_WALLET_CODE=43583` por decisão explícita do utilizador, reutilizando o mesmo identificador apresentado nos prints da carteira. A API ainda tem de confirmar se aceita este valor como `wallet_code`.
+- [ ] Configurar no backend Render `DEBITOPAY_API_KEY` (sk_live) e `DEBITOPAY_WEBHOOK_SECRET` (whsec do webhook activo); estas duas variáveis não aparecem na lista de variáveis directas do serviço. Confirmar também se existem em grupo de ambiente ligado.
 - [ ] Confirmar que o domínio `biblioteca-estatica.onrender.com` está autorizado na carteira Visa/Mastercard.
 - [x] Confirmado deploy LIVE do backend com migração Prisma aplicada; commit `24d21d3f01956733d7b22c1cf3da01c06d9bb590` (Render deploy `dep-dcr1aiivcj2c73d7s86g`).
 - [ ] Executar o teste de webhook no painel Debito Pay e confirmar HTTP 200 em Entregas recentes.
