@@ -105,7 +105,11 @@ export async function createDebitopayCardCheckout(input: {
       console.error("[DebitoPay] Invalid card session URL syntax");
       throw new Error("DEBITOPAY_CARD_SESSION_URL_INVALID");
     }
-    const scriptHostAllowed = scriptUrl.hostname === "debitopay.com" || scriptUrl.hostname.endsWith(".debitopay.com");
+    // Debito Pay routes transparent card sessions through the merchant's acquiring gateway (Mastercard).
+    // Keep this allowlist exact; never accept arbitrary provider-supplied script hosts.
+    const scriptHostAllowed = scriptUrl.hostname === "debitopay.com" ||
+      scriptUrl.hostname.endsWith(".debitopay.com") ||
+      scriptUrl.hostname === "millenniumbim.gateway.mastercard.com";
     const payHostAllowed = payUrl.hostname === "api.debitopay.com";
     const secureUrls = scriptUrl.protocol === "https:" && payUrl.protocol === "https:" &&
       !scriptUrl.username && !scriptUrl.password && !payUrl.username && !payUrl.password;
