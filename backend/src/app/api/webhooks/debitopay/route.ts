@@ -14,6 +14,7 @@ type DebitopayEvent = {
     amount?: number | string;
     currency?: string;
     reference?: string;
+    source_id?: string;
     paid_at?: string;
   };
 };
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
   }
 
   const payment = payload.data;
-  if (!payment?.payment_id || !payment.reference || payment.merchant_id !== debitopayMerchantId ||
+  if (!payment?.payment_id || payment.merchant_id !== debitopayMerchantId ||
       payment.currency !== "MZN" || payment.wallet_code !== process.env.DEBITOPAY_WALLET_CODE) {
     return NextResponse.json({ error: "Dados de pagamento incompletos ou carteira incorrecta." }, { status: 400 });
   }
@@ -55,10 +56,12 @@ export async function POST(req: Request) {
 
   try {
     await prisma.$transaction(async tx => {
-      const order = await tx.order.findUnique({ where: { reference: payment.reference! } });
+      // Debito Pay's "reference" may be the gateway reference; payment_id is
+      // the stable identifier returned at checkout and stored on our order.
+      const order = await tx.order.findUnique({ where: { providerTransactionId: payment.payment_id! } });
       if (!order) throw new Error("ORDER_NOT_FOUND");
       if (order.provider !== "DEBITOPAY") throw new Error("PROVIDER_MISMATCH");
-      if (order.providerTransactionId !== payment.payment_id) throw new Error("PAYMENT_ID_MISMATCH");
+      if (payment.source_id && payment.source_id !== order.reference) throw new Error("ORDER_REFERENCE_MISMATCH");
       if (amount !== order.amountMzn) throw new Error("AMOUNT_MISMATCH");
 
       const eventKey = `debitopay:${payment.payment_id}:${event}`;
