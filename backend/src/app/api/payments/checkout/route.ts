@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   try {
     const appUrl = process.env.APP_URL;
     if (!appUrl) throw new Error("APP_URL_NOT_CONFIGURED");
-    const payment = provider === "DEBITOPAY"
+    const payment: { paymentId: string; paymentUrl: string; cardSession?: unknown } = provider === "DEBITOPAY"
       ? await createDebitopayCardCheckout({
           reference: order.reference,
           amountMzn: order.amountMzn,
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
       where: { id: order.id },
       data: { providerTransactionId: payment.paymentId, paymentUrl: payment.paymentUrl },
     });
-    return NextResponse.json({ checkoutUrl: payment.paymentUrl, cardSession: provider === "DEBITOPAY" ? payment.cardSession : undefined });
+    return NextResponse.json({ checkoutUrl: payment.paymentUrl, cardSession: payment.cardSession });
   } catch (error) {
     const code = error instanceof Error ? error.message : "CHECKOUT_UNKNOWN_ERROR";
     console.error("[checkout] Falha ao criar pagamento", { provider, code, orderReference: order.reference });
