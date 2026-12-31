@@ -68,3 +68,14 @@ Código-base implementado no GitHub. Frontend e backend estão separados e os do
 - [ ] Validar que o domínio `biblioteca-estatica.onrender.com` está autorizado na carteira e que o valor configurado `43583` é aceite pela API como `wallet_code`.
 - [ ] Fazer teste Visa/Mastercard em sandbox: carregar os campos bancários, submeter cartão de teste, completar 3D Secure quando solicitado, receber webhook HTTP 200 e confirmar desbloqueio do pacote.
 - [ ] Fazer teste de checkout Visa/Mastercard em sandbox antes de qualquer cobrança live.
+
+
+## Jornada simplificada de compra e acesso — 2026-12-31
+- [x] Simplificada a página inicial: destaque dos 2 PDFs gratuitos e ligação directa para os detalhes do lote completo.
+- [x] Criada a página `/lote` com a lista dos PDFs pagos e CTA único para adquirir o pacote por 99 MT.
+- [x] Simplificado o catálogo: os títulos pagos deixam de ocupar uma lista longa na página principal do catálogo; a lista completa fica na página dedicada do lote.
+- [x] Páginas de entrar e criar conta passam a mostrar os 2 PDFs gratuitos acima do formulário de autenticação.
+- [x] Corrigido o destino de autenticação ao abrir um livro: depois de entrar/criar conta, o utilizador regressa ao livro que pretendia abrir.
+- [x] Página de pagamento distingue claramente ePay (M-Pesa/e-Mola, pagamentos nacionais) e Debito Pay (Visa/Mastercard, pagamentos nacionais e internacionais).
+- [ ] Implementar e testar a opção real de descarregar todos os PDFs do pacote num único ficheiro; por enquanto, os downloads individuais continuam disponíveis na conta.
+- [ ] Confirmar deploy LIVE do novo percurso e validar os fluxos de visitante, registo, login, compra e downloads em mobile e desktop.
