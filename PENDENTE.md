@@ -49,3 +49,17 @@
 Código-base implementado no GitHub. Frontend e backend estão separados e os dois serviços fizeram deploy LIVE, incluindo a limpeza das variáveis do frontend e o adaptador de armazenamento privado. A plataforma não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O utilizador mantém o repositório público enquanto termina os uploads; não alterar a visibilidade sem autorização.
 
 - [ ] Executar e validar o workflow GitHub Actions de extracção das três capas reais; confirmar os três WebP gerados, a integração visual e o deploy Render.
+
+## Integração Debito Pay — Visa/Mastercard
+- [x] Adicionado o fornecedor DEBITOPAY às encomendas, mantendo EPAY como fornecedor por defeito.
+- [x] Criado checkout de cartão via API oficial Debito Pay e selecção do método na página de pagamento.
+- [x] Criado endpoint `/api/webhooks/debitopay` com validação HMAC-SHA256, janela anti-replay de cinco minutos e processamento idempotente.
+- [x] Pagamento confirmado atribui os livros pagos activos existentes na base de dados; não cria nem substitui PDFs. A quota de downloads continua independente por livro.
+- [x] Adicionado tratamento de falha e reembolso; eventos de payout são autenticados e reconhecidos, mas não alteram compras de livros.
+- [x] Adicionada reconciliação de estado pela API Debito Pay, para o caso de o webhook atrasar.
+- [ ] Configurar no serviço backend do Render `DEBITOPAY_API_KEY` (sk_live), `DEBITOPAY_WALLET_CODE` (código público de cinco dígitos) e `DEBITOPAY_WEBHOOK_SECRET` (whsec gerado no painel).
+- [ ] Confirmar o código público da carteira Visa/Mastercard. O Wallet ID 43583 não deve ser assumido como wallet_code.
+- [ ] Confirmar que o domínio `biblioteca-estatica.onrender.com` está autorizado na carteira Visa/Mastercard.
+- [ ] Confirmar deploy do backend com a migração Prisma e executar o teste de webhook no painel Debito Pay.
+- [ ] Confirmar que o evento de teste aparece em Entregas recentes com resposta HTTP 200.
+- [ ] Fazer teste de checkout Visa/Mastercard em sandbox antes de qualquer cobrança live.
