@@ -63,4 +63,8 @@ Código-base implementado no GitHub. Frontend e backend estão separados e os do
 - [x] Confirmado deploy LIVE do backend com migração Prisma aplicada; commit `24d21d3f01956733d7b22c1cf3da01c06d9bb590` (Render deploy `dep-dcr1aiivcj2c73d7s86g`).
 - [ ] Executar o teste de webhook no painel Debito Pay e confirmar HTTP 200 em Entregas recentes.
 - [ ] Confirmar que o evento de teste aparece em Entregas recentes com resposta HTTP 200.
+- [ ] Confirmar deploy da página própria `/checkout/cartao` e dos campos transparentes Visa/Mastercard.
+- [ ] Configurar/confirmar `DEBITOPAY_API_KEY` e `DEBITOPAY_WEBHOOK_SECRET` no backend Render; sem estas credenciais a sessão transparente não pode ser criada.
+- [ ] Validar que o domínio `biblioteca-estatica.onrender.com` está autorizado na carteira e que o valor configurado `43583` é aceite pela API como `wallet_code`.
+- [ ] Fazer teste Visa/Mastercard em sandbox: carregar os campos bancários, submeter cartão de teste, completar 3D Secure quando solicitado, receber webhook HTTP 200 e confirmar desbloqueio do pacote.
 - [ ] Fazer teste de checkout Visa/Mastercard em sandbox antes de qualquer cobrança live.
