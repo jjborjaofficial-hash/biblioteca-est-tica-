@@ -8,6 +8,7 @@ on:
       - 'o-homem-mais-rico-da-babilonia.pdf'
       - 'Pai Rico, Pai Pobre - Edição de 20 anos atualizada e ampliada O que os ricos ensinam a seus filhos sobre dinheiro (Robert T. Kiyosaki)).pdf'
       - 'A arte de pensar claramente -- Rolf Dobelli -- ( WeLib.org ).pdf'
+      - 'Mais-Esperto-que-o-Diabo-Napoleon-Hill.pdf'
 
 permissions:
   contents: write
@@ -35,7 +36,7 @@ jobs:
       - name: Install PDF image tools
         run: python -m pip install --disable-pip-version-check pymupdf pillow
 
-      - name: Extract and optimize the three covers
+      - name: Extract and optimize the four covers
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -47,6 +48,7 @@ jobs:
               ("o-homem-mais-rico-da-babilonia.pdf", "o-homem-mais-rico-da-babilonia.webp"),
               ("Pai Rico, Pai Pobre - Edição de 20 anos atualizada e ampliada O que os ricos ensinam a seus filhos sobre dinheiro (Robert T. Kiyosaki)).pdf", "pai-rico-pai-pobre.webp"),
               ("A arte de pensar claramente -- Rolf Dobelli -- ( WeLib.org ).pdf", "a-arte-de-pensar-claramente.webp"),
+              ("Mais-Esperto-que-o-Diabo-Napoleon-Hill.pdf", "mais-esperto-que-o-diabo.webp"),
           ]
           output = Path("frontend/public/images/capas")
           output.mkdir(parents=True, exist_ok=True)
@@ -74,5 +76,5 @@ jobs:
             echo "As capas já estão actualizadas."
             exit 0
           fi
-          git commit -m "assets: adicionar capas reais dos três livros em destaque"
+          git commit -m "assets: adicionar quatro capas reais ao destaque"
           git push origin HEAD:main
