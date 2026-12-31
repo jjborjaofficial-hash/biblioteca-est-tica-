@@ -92,3 +92,32 @@ export function verifyDebitopayWebhook(
 }
 
 export const debitopayMerchantId = MERCHANT_ID;
+
+export async function checkDebitopayPayment(paymentId: string) {
+  const apiKey = required("DEBITOPAY_API_KEY");
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/payment-orchestrator`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ action: "check-status", payment_id: paymentId }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw new Error("DEBITOPAY_NETWORK_ERROR");
+  }
+  const payload = await response.json().catch(() => ({})) as {
+    success?: boolean;
+    error?: string;
+    payment?: { id?: string; status?: string; amount?: number | string; currency?: string; paid_at?: string };
+  };
+  if (!response.ok || payload.success === false || !payload.payment) {
+    throw new Error(`DEBITOPAY_STATUS_HTTP_${response.status}`);
+  }
+  return payload.payment;
+}
