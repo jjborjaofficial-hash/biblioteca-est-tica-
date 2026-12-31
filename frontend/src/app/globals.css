@@ -194,3 +194,26 @@ nav .brand-lockup { margin-right:auto; }
 .book-stack .featured-cover-babilonia { background-image:url('/images/capas/o-homem-mais-rico-da-babilonia.webp'); }
 .book-stack .featured-cover-pai-rico { background-image:url('/images/capas/pai-rico-pai-pobre.webp'); }
 .book-stack .featured-cover-pensar { background-image:url('/images/capas/a-arte-de-pensar-claramente.webp'); }
+
+/* Leque de sete capas reais, preservando a animação flutuante existente. */
+.hero-art { min-width:0; overflow:visible; }
+.book-stack { width:390px; max-width:100%; height:245px; }
+.book-stack .featured-cover { width:112px; height:170px; top:34px; border-radius:8px 12px 12px 8px; transform-origin:50% 88%; overflow:hidden; }
+.book-stack .featured-cover img { width:100%; height:100%; object-fit:cover; object-position:center top; }
+.book-stack .featured-cover:after { content:none; }
+.book-stack .featured-cover:nth-child(1) { left:0; transform:rotate(-30deg); z-index:1; animation:fan-book-1 6s ease-in-out infinite; }
+.book-stack .featured-cover:nth-child(2) { left:43px; transform:rotate(-20deg); z-index:2; animation:fan-book-2 5.5s ease-in-out infinite; }
+.book-stack .featured-cover:nth-child(3) { left:86px; transform:rotate(-10deg); z-index:3; animation:fan-book-3 6.2s ease-in-out infinite; }
+.book-stack .featured-cover:nth-child(4) { left:129px; transform:rotate(0deg); z-index:4; animation:fan-book-4 5.2s ease-in-out infinite; }
+.book-stack .featured-cover:nth-child(5) { left:172px; transform:rotate(10deg); z-index:3; animation:fan-book-5 6.4s ease-in-out infinite; }
+.book-stack .featured-cover:nth-child(6) { left:215px; transform:rotate(20deg); z-index:2; animation:fan-book-6 5.8s ease-in-out infinite; }
+.book-stack .featured-cover:nth-child(7) { left:258px; transform:rotate(30deg); z-index:1; animation:fan-book-7 6.6s ease-in-out infinite; }
+@keyframes fan-book-1 { 0%,100% { transform:rotate(-30deg) translateY(0) } 50% { transform:rotate(-27deg) translateY(-4px) } }
+@keyframes fan-book-2 { 0%,100% { transform:rotate(-20deg) translateY(0) } 50% { transform:rotate(-17deg) translateY(-6px) } }
+@keyframes fan-book-3 { 0%,100% { transform:rotate(-10deg) translateY(0) } 50% { transform:rotate(-8deg) translateY(-8px) } }
+@keyframes fan-book-4 { 0%,100% { transform:rotate(0) translateY(0) } 50% { transform:rotate(2deg) translateY(-9px) } }
+@keyframes fan-book-5 { 0%,100% { transform:rotate(10deg) translateY(0) } 50% { transform:rotate(12deg) translateY(-7px) } }
+@keyframes fan-book-6 { 0%,100% { transform:rotate(20deg) translateY(0) } 50% { transform:rotate(22deg) translateY(-5px) } }
+@keyframes fan-book-7 { 0%,100% { transform:rotate(30deg) translateY(0) } 50% { transform:rotate(27deg) translateY(-3px) } }
+@media (max-width:760px) { .hero-art { min-height:190px; } .book-stack { width:390px; max-width:none; transform:scale(.76); transform-origin:top center; } }
+@media (prefers-reduced-motion:reduce) { .book-stack .featured-cover { animation:none !important; } }

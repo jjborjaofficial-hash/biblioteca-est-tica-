@@ -26,7 +26,15 @@ export default async function HomePage() {
             {!user && <Link className="button-secondary" href="/registar">Criar conta grátis</Link>}
           </div>
         </div>
-        <div className="hero-art" aria-hidden="true"><div className="book-stack"><span className="featured-cover featured-cover-babilonia"><img src="/images/capas/o-homem-mais-rico-da-babilonia.webp" alt="Capa de O Homem Mais Rico da Babilónia" /></span><span className="featured-cover featured-cover-pai-rico"><img src="/images/capas/pai-rico-pai-pobre.webp" alt="Capa de Pai Rico, Pai Pobre" /></span><span className="featured-cover featured-cover-pensar"><img src="/images/capas/a-arte-de-pensar-claramente.webp" alt="Capa de A Arte de Pensar Claramente" /></span></div></div>
+        <div className="hero-art" aria-hidden="true"><div className="book-stack">
+          <span className="featured-cover featured-cover-babilonia"><img src="/images/capas/o-homem-mais-rico-da-babilonia.webp" alt="" /></span>
+          <span className="featured-cover featured-cover-pai-rico"><img src="/images/capas/pai-rico-pai-pobre.webp" alt="" /></span>
+          <span className="featured-cover featured-cover-pensar"><img src="/images/capas/a-arte-de-pensar-claramente.webp" alt="" /></span>
+          <span className="featured-cover featured-cover-leis"><img src="/images/capas/as-48-leis-do-poder.webp" alt="" /></span>
+          <span className="featured-cover featured-cover-habitos"><img src="/images/capas/habitos-atomicos.webp" alt="" /></span>
+          <span className="featured-cover featured-cover-diabo"><img src="/images/capas/mais-esperto-que-o-diabo.webp" alt="" /></span>
+          <span className="featured-cover featured-cover-persuasao"><img src="/images/capas/as-armas-da-persuasao.webp" alt="" /></span>
+        </div></div>
       </section>
       <div className="stats-row">
         <div className="stat"><strong>{free.length}</strong><span>livros gratuitos</span></div>
