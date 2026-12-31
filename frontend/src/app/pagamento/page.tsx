@@ -1,23 +1,24 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getBackendUser } from "@/lib/backend-api";
+import { getBackendBooks, getBackendUser } from "@/lib/backend-api";
 import { CheckoutButton } from "@/components/checkout-button";
 import { BUNDLE_PRICE_MZN } from "@/lib/product";
 import { BrandMark } from "@/components/brand-mark";
 export const dynamic = "force-dynamic";
 export default async function PaymentPage() {
-  const user = await getBackendUser();
+  const [user, books] = await Promise.all([getBackendUser(), getBackendBooks()]);
+  const paidBooks = books.filter(book => !book.isFree);
   if (!user) redirect("/entrar?next=/pagamento");
   return <>
     <nav><BrandMark /><Link href="/">Início</Link><Link href="/catalogo">Catálogo</Link><Link href="/conta">A minha conta</Link></nav>
     <main>
       <section className="panel">
         <span className="price-tag">Pacote digital completo</span>
-        <h1>Desbloqueia os 30 livros.</h1>
-        <p>Este pagamento é pelo conjunto completo. Não existe cobrança individual por PDF.</p>
+        <h1>Desbloqueia os {paidBooks.length} livros.</h1>
+        <p>Este pagamento desbloqueia os PDFs pagos que estão actualmente disponíveis no catálogo. Não existe cobrança individual por PDF.</p>
         <div className="price-card" style={{maxWidth:420, margin:"24px 0"}}>
           <div className="price">{BUNDLE_PRICE_MZN} MT</div>
-          <p><strong>Pagamento único · 30 PDFs</strong></p>
+          <p><strong>Pagamento único · {paidBooks.length} PDFs</strong></p>
           <p>Após a confirmação segura do pagamento, os livros pagos activos serão desbloqueados na tua conta.</p>
           <p className="small-note">Cada livro permite até 3 downloads. O limite é independente para cada PDF.</p>
           <CheckoutButton />
