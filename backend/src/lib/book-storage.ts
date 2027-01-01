@@ -10,6 +10,12 @@ export function isSafeBookKey(key: string) {
     key.split("/").every(part => part.length > 0 && part !== "." && part !== "..");
 }
 
+export function isBookStorageConfigured() {
+  const values = [process.env.S3_ENDPOINT, process.env.S3_BUCKET, process.env.S3_ACCESS_KEY_ID, process.env.S3_SECRET_ACCESS_KEY];
+  if (values.some(Boolean)) return values.every(Boolean);
+  return Boolean(process.env.BOOK_FILES_DIR);
+}
+
 function s3Config(): S3Config | null {
   const endpoint = process.env.S3_ENDPOINT;
   const bucket = process.env.S3_BUCKET;
