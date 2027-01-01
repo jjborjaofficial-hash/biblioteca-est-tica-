@@ -69,3 +69,14 @@
 - As opções de pagamento foram separadas por finalidade: ePay para M-Pesa/e-Mola (nacionais) e Debito Pay para Visa/Mastercard (nacionais e internacionais).
 - A opção de descarregar os livros individualmente já existe na conta; o download agregado num único ficheiro ZIP ainda não foi implementado nem testado.
 - Commits principais: `06e9ef9` (homepage), `d4518c9` (página do lote), `5140971` (login), `3ad86d4` (retorno de autenticação do livro), `7ec516b` (opções de pagamento), `43be169` (catálogo), `660c4f8` (registo) e `edc6c23` (estilos).
+
+## 2027-01-01 — Auditoria do catálogo e migração privada Cloudflare R2
+- Inventário completo da branch `main`: 90 PDFs no repositório; 30 PDFs pagos activos; 2 PDFs gratuitos em `frontend/private-samples/`; 58 PDFs adicionais fora do catálogo comercial actual.
+- Confirmado que os 30 `fileKey` pagos são únicos, correspondem a ficheiros existentes e têm 30 capas distintas correctamente associadas; os ficheiros de capa também existem.
+- Reforçado o workflow GitHub Actions para validar nomes, assinatura PDF, existência das capas, catálogo e downloads gratuitos. Run `53201460676` concluído com sucesso.
+- Executada a migração de produção para o bucket privado Cloudflare R2: **30/30 PDFs enviados e verificados**, com confirmação de tamanho, MIME `application/pdf` e SHA-256 por `HeadObject`.
+- A execução única foi desactivada após o sucesso (`RUN_BOOK_MIGRATION=false`), evitando nova migração em reinícios normais.
+- Backend Render LIVE no deploy `dep-dcs1iqijnfac73abv8i0`, commit `3c3aed414bada9db131ef2549f07e52c8021d76d`; build Next.js e verificação de tipos concluídos.
+- Preço actual do pacote: 109 MT. A migração dos PDFs não substitui os testes de download autenticado, quotas por livro e checkout sandbox.
+- Nota de segurança: o repositório GitHub continua público e mantém PDFs na raiz; as cópias públicas podem contornar checkout e quotas. É necessário tratar a visibilidade/limpeza do histórico do repositório antes de divulgação comercial, preservando os dois PDFs gratuitos.
+
