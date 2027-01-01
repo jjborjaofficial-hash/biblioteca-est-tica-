@@ -17,22 +17,51 @@ const client = new S3Client({
 });
 const bucket = process.env.S3_BUCKET!;
 const dryRun = process.argv.includes("--dry-run");
-let uploaded = 0;
 
+if (catalogue.paid.length !== 30) throw new Error(`Expected exactly 30 paid PDFs, found ${catalogue.paid.length}.`);
+const keys = catalogue.paid.map(book => book.fileKey);
+if (keys.some(key => !key) || new Set(keys).size !== keys.length) {
+  throw new Error("Paid catalogue contains a missing or duplicate fileKey.");
+}
+
+// Preflight the complete lot before writing anything to R2. This prevents a
+// missing or malformed later file from leaving a silently partial migration.
+const validated = [];
 for (const book of catalogue.paid) {
-  if (!book.fileKey || book.fileKey.startsWith("/") || book.fileKey.includes("\\") || book.fileKey.split("/").some(part => !part || part === "." || part === "..")) {
-    throw new Error(`Unsafe or missing fileKey for book: ${book.slug}`);
+  const key = book.fileKey!;
+  if (key.startsWith("/") || key.includes("\\\\") || key.split("/").some(part => !part || part === "." || part === "..")) {
+    throw new Error(`Unsafe fileKey for book: ${book.slug}`);
   }
-  const filePath = await realpath(path.resolve(root, book.fileKey));
+  const filePath = await realpath(path.resolve(root, key));
   if (!filePath.startsWith(root + path.sep)) throw new Error(`File escapes source directory: ${book.slug}`);
   const data = await readFile(filePath);
-  if (data.length < 8 || data.subarray(0, 5).toString("ascii") !== "%PDF-") throw new Error(`Invalid PDF signature: ${book.slug}`);
-  const digest = createHash("sha256").update(data).digest("hex");
-  if (dryRun) { console.log(`DRY-RUN ${book.slug}: ${data.length} bytes sha256=${digest}`); continue; }
-  await client.send(new PutObjectCommand({ Bucket: bucket, Key: book.fileKey, Body: data, ContentLength: data.length, ContentType: "application/pdf", Metadata: { sha256: digest, bookslug: book.slug } }));
-  const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: book.fileKey }));
-  if (head.ContentLength !== data.length || head.Metadata?.sha256 !== digest) throw new Error(`R2 verification failed: ${book.slug}`);
-  uploaded++;
-  console.log(`VERIFIED ${uploaded}/${catalogue.paid.length}: ${book.slug}`);
+  if (data.length < 8 || data.subarray(0, 5).toString("ascii") !== "%PDF-") {
+    throw new Error(`Invalid PDF signature: ${book.slug}`);
+  }
+  validated.push({ book, key, data, digest: createHash("sha256").update(data).digest("hex") });
 }
-console.log(dryRun ? `Dry-run passed: ${catalogue.paid.length} paid PDFs validated; nothing uploaded.` : `Migration complete: ${uploaded}/${catalogue.paid.length} paid PDFs uploaded and verified in private R2.`);
+console.log(`Preflight passed: ${validated.length}/30 unique paid PDFs have valid PDF signatures.`);
+if (dryRun) {
+  for (const item of validated) console.log(`DRY-RUN ${item.book.slug}: ${item.data.length} bytes sha256=${item.digest}`);
+  console.log("Dry-run passed: no objects uploaded.");
+} else {
+  let uploaded = 0;
+  for (const item of validated) {
+    await client.send(new PutObjectCommand({
+      Bucket: bucket,
+      Key: item.key,
+      Body: item.data,
+      ContentLength: item.data.length,
+      ContentType: "application/pdf",
+      Metadata: { sha256: item.digest, bookslug: item.book.slug },
+    }));
+    const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: item.key }));
+    if (head.ContentLength !== item.data.length || head.ContentType !== "application/pdf" || head.Metadata?.sha256 !== item.digest) {
+      throw new Error(`R2 verification failed: ${item.book.slug}`);
+    }
+    uploaded++;
+    console.log(`VERIFIED ${uploaded}/30: ${item.book.slug}`);
+  }
+  if (uploaded !== 30) throw new Error(`Incomplete migration: ${uploaded}/30 verified.`);
+  console.log("Migration complete: 30/30 paid PDFs uploaded and verified in private R2.");
+}
