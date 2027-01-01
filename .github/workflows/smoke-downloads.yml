@@ -9,6 +9,9 @@ on:
       - "frontend/src/lib/book-presentation.ts"
       - "backend/livros/catalogo.json"
       - "backend/src/lib/book-storage.ts"
+      - "backend/scripts/migrate-books-to-r2.ts"
+      - "frontend/public/data/pdf-covers.json"
+      - "**.pdf"
       - ".github/workflows/smoke-downloads.yml"
   workflow_dispatch:
 
@@ -43,6 +46,35 @@ jobs:
           node -e 'const x=require("/tmp/books.json"); if (!Array.isArray(x.books) || x.books.length !== 32) { console.error("Esperados 32 livros; recebidos:", x.books?.length); process.exit(1); } console.log("Catálogo OK:", x.books.length, "livros");'
           curl --connect-timeout 10 --max-time 30 -fsS https://biblioteca-api-hl51.onrender.com/api/books/livro-01 >/tmp/book.json
           node -e 'const x=require("/tmp/book.json"); if (x.book?.title !== "A Arte de Pensar Claramente — Rolf Dobelli") { console.error("Livro 01 não corresponde ao catálogo", x); process.exit(1); } console.log("Livro 01 e respetivo registo confirmados; armazenamento pago é verificado separadamente");'
+
+      - name: Validar os 30 PDFs pagos, nomes e capas antes da migração
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          catalog = json.load(open("backend/livros/catalogo.json", encoding="utf-8"))
+          manifest = json.load(open("frontend/public/data/pdf-covers.json", encoding="utf-8"))
+          files = {item["source"]: item["cover"] for item in manifest}
+          paid = catalog["paid"]
+          assert len(paid) == 30, f"Esperados 30 PDFs pagos, recebidos {len(paid)}"
+          keys = [book["fileKey"] for book in paid]
+          assert all(keys) and len(set(keys)) == 30, "fileKey vazio ou duplicado no lote"
+          for book in paid:
+            key = book["fileKey"]
+            assert os.path.isfile(key), f"PDF pago não existe na raiz do repositório: {key}"
+            with open(key, "rb") as pdf:
+              assert pdf.read(5) == b"%PDF-", f"Assinatura inválida: {key}"
+            assert key in files, f"PDF sem associação de capa: {key}"
+            cover_path = os.path.join("frontend/public", files[key].lstrip("/"))
+            assert os.path.isfile(cover_path), f"Capa ausente: {cover_path}"
+          all_pdfs = [name for name in os.listdir(".") if name.lower().endswith(".pdf")]
+          unassigned = sorted(set(all_pdfs) - set(keys))
+          print(f"PDFs totais na raiz: {len(all_pdfs)}")
+          print(f"Lote pago: {len(keys)}/30 PDFs únicos, existentes e com assinatura válida.")
+          print(f"Capas associadas: 30/30, nomes e ficheiros confirmados.")
+          print(f"PDFs adicionais fora do lote pago: {len(unassigned)} (não serão incluídos na migração).")
+          PY
 
       - name: Testar os dois downloads gratuitos
         run: |
