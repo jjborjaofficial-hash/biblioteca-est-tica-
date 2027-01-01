@@ -29,7 +29,7 @@ if (keys.some(key => !key) || new Set(keys).size !== keys.length) {
 const validated = [];
 for (const book of catalogue.paid) {
   const key = book.fileKey!;
-  if (key.startsWith("/") || key.includes("\\\\") || key.split("/").some(part => !part || part === "." || part === "..")) {
+  if (key.startsWith("/") || key.includes("\\") || key.split("/").some(part => !part || part === "." || part === "..")) {
     throw new Error(`Unsafe fileKey for book: ${book.slug}`);
   }
   const filePath = await realpath(path.resolve(root, key));
