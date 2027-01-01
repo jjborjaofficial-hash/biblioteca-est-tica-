@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCatalogue, BUNDLE_PRICE_MZN } from "@/lib/catalogue";
 import { currentUser } from "@/lib/auth";
 import { BrandMark } from "@/components/brand-mark";
+import { AdcashDisplaySquare } from "@/components/adcash-auto-tag";
 
 export const dynamic = "force-dynamic";
 
