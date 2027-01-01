@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "frontend/src/app/api/free-samples/**"
+      - "frontend/src/app/free-samples/**"
       - "frontend/private-samples/**"
       - "frontend/src/lib/book-presentation.ts"
       - "backend/livros/catalogo.json"
@@ -46,7 +46,7 @@ jobs:
           for slug in pai-rico-pai-pobre o-homem-mais-rico-da-babilonia; do
             headers="$(mktemp)"
             pdf="$(mktemp)"
-            curl --connect-timeout 10 --max-time 90 --retry 6 --retry-delay 10 --retry-all-errors -fsS -D "$headers" -o "$pdf" "https://biblioteca-estatica.onrender.com/api/free-samples/$slug"
+            curl --connect-timeout 10 --max-time 90 --retry 6 --retry-delay 10 --retry-all-errors -fsS -D "$headers" -o "$pdf" "https://biblioteca-estatica.onrender.com/free-samples/$slug"
             grep -qi '^content-type: application/pdf' "$headers"
             head -c 5 "$pdf" | grep -q '%PDF-'
             test "$(wc -c < "$pdf")" -gt 10000
