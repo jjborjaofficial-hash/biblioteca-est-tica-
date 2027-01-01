@@ -1,44 +1,58 @@
-# Catálogo e armazenamento privado de PDFs
+# Catálogo, capas e armazenamento privado de PDFs
 
 Atualizado em 2027-01-01.
 
-## Estado implementado
+## Inventário auditado do repositório
 
-- Os dois PDFs gratuitos continuam fixos: **Pai Rico, Pai Pobre** e **O Homem Mais Rico da Babilónia**.
-- Os downloads gratuitos usam uma rota allowlist `/free-samples/:slug` no frontend e não exigem conta.
-- O catálogo pago inicial contém 30 registos, cada um com título real, nome de ficheiro (`fileKey`) e capa associada.
-- O seed do backend sincroniza 2 livros gratuitos + 30 pagos.
-- A página do catálogo usa as capas extraídas; a página de detalhe e a área pessoal só devem apresentar a ação de download paga quando o armazenamento estiver configurado.
-- O workflow `.github/workflows/smoke-downloads.yml` testa a API, o catálogo, os dois downloads gratuitos (HTTP, MIME, assinatura PDF e tamanho) e duas capas publicadas.
+A árvore completa da branch `main` foi analisada:
 
-## Verificação em produção — 2027-01-01
+- **90 ficheiros PDF** no repositório, no total.
+- **30 PDFs pagos** associados ao catálogo activo (`livro-01` a `livro-30`).
+- **2 PDFs gratuitos** servidos separadamente a partir de `frontend/private-samples/`.
+- **58 PDFs adicionais** fora do catálogo comercial actual. Não fazem parte do pacote de 109 MT e não devem ser adicionados automaticamente ao lote.
+- Os 30 `fileKey` pagos são únicos e cada nome corresponde exactamente a um PDF existente na raiz do repositório.
+- Os 30 PDFs pagos têm associação individual a **30 capas distintas**; os respectivos ficheiros de capa existem em `frontend/public`.
+- O manifesto `frontend/public/data/pdf-covers.json` tem 88 entradas, correspondentes ao inventário de PDFs da raiz. A validação do lote usa as 30 associações exactas do catálogo, sem confundir livros adicionais com os produtos vendidos.
 
-- Frontend Render: deploy `dep-dcrq3mcaqiuc73afm50g`, estado `live`, commit `4b7fa61`.
-- Backend Render: deploy `dep-dcrq2113iqcc73frb5sg`, estado `live`, commit `c6d1379`.
-- API: 32 livros confirmados (2 gratuitos + 30 pagos).
-- Downloads gratuitos: ambos testados externamente com HTTP 200, MIME `application/pdf` e assinatura PDF válida. Pai Rico, Pai Pobre: 6.786.244 bytes; O Homem Mais Rico da Babilónia: 897.703 bytes.
-- Capas do lote: 30/30 testadas no site, HTTP 200, MIME `image/webp`, e associação única a cada PDF.
-- Workflow de smoke tests: [execução 53141606719 — sucesso](https://github.com/jjborjaofficial-hash/biblioteca-est-tica-/actions/runs/53141606719).
+O workflow `.github/workflows/smoke-downloads.yml` verifica automaticamente os 30 nomes, a assinatura `%PDF-`, a existência das capas e a correspondência entre catálogo e manifesto. Também informa quantos PDFs adicionais ficam fora do lote.
 
-## Segurança — bloqueio atual
+## Produto e acesso
 
-O repositório GitHub `jjborjaofficial-hash/biblioteca-est-tica-` está atualmente **público** e contém PDFs na raiz. Consequentemente, os ficheiros aí guardados podem ser obtidos diretamente no GitHub, sem passar pelo checkout nem pelos limites de download. Não é seguro tratar a raiz do repositório como armazenamento privado de livros pagos.
+- Os dois PDFs gratuitos são **Pai Rico, Pai Pobre** e **O Homem Mais Rico da Babilónia**.
+- O pacote pago contém exactamente os 30 títulos do catálogo, por **109 MT no total** (não por PDF).
+- Um pagamento confirmado desbloqueia os 30 livros pagos.
+- Cada utilizador tem uma quota independente de até 3 downloads por cada PDF pago.
+- Os dois PDFs gratuitos não consomem a quota dos livros pagos.
 
-O backend suporta:
-1. bucket S3-compatible privado, com `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY`; ou
-2. um diretório privado persistente montado no serviço e indicado por `BOOK_FILES_DIR`.
+## Armazenamento privado
 
-No Render atualmente não estão configuradas as quatro credenciais S3 nem um disco privado persistente. Por isso, `BOOK_FILES_DIR` fica vazio. O backend não deve anunciar os PDFs pagos como disponíveis até existir armazenamento privado real. **Não configurar `BOOK_FILES_DIR=..` enquanto o repositório for público.**
+O backend usa Cloudflare R2 através do adaptador S3, com leitura privada pelo servidor. As variáveis de ligação R2 estão configuradas no serviço backend Render e a verificação de saúde confirmou o bucket configurado e acessível. O acesso ao bucket não prova, por si só, que os 30 objectos já foram carregados.
 
-## Inventário e lotes
+A ferramenta `backend/scripts/migrate-books-to-r2.ts`:
+1. exige a pasta de origem autorizada através de `SOURCE_PDFS_DIR`;
+2. valida os 30 ficheiros antes de escrever qualquer objecto;
+3. verifica assinatura PDF, nomes únicos e segurança dos caminhos;
+4. envia cada PDF para o bucket privado;
+5. confirma tamanho, MIME `application/pdf` e SHA-256 através de `HeadObject`.
 
-O manifesto de capas contém 88 entradas. Duas correspondem às amostras gratuitas e há duas entradas do mesmo PDF de **Como Convencer as Pessoas a Fazer o que Você Quer**. Assim, o inventário observado corresponde a 85 PDFs pagos distintos, não a 90 PDFs pagos distintos. Faltam cinco PDFs distintos para formar três lotes completos de 30.
+Comando de simulação: `npm run migrate:books -- --dry-run`.
+Comando de migração: `npm run migrate:books`.
 
-O checkout atualmente implementado continua a vender um único pacote de 30 PDFs por 99 MT. Não dividir pagamentos, preços ou direitos de acesso em três lotes sem definir primeiro a regra comercial.
+**Estado da migração:** ferramenta implementada; os 30 objectos ainda não estão confirmados no R2. O serviço backend Render está a receber o deploy da ferramenta. O processo de migração ainda precisa de ser executado num ambiente que tenha simultaneamente os PDFs de origem, `SOURCE_PDFS_DIR` e as credenciais R2. Não declarar downloads pagos concluídos até confirmar 30/30 objectos no bucket.
 
-## Próximas ações para concluir os downloads pagos
+## Segurança do repositório
 
-- Ligar um bucket S3-compatible privado e carregar os 30 PDFs associados ao lote atual, ou configurar um disco privado persistente no backend.
-- Confirmar a integridade dos ficheiros (assinatura PDF e tamanho) no armazenamento.
-- Executar testes autenticados de entitlement e limite individual de três downloads por PDF.
-- Só então mostrar os botões pagos como disponíveis e declarar o download pago concluído.
+O repositório contém PDFs na raiz e é público. Enquanto esses ficheiros permanecerem aí, podem ser descarregados directamente do GitHub, contornando checkout, entitlement e limites de download. O armazenamento privado no R2 não elimina essa exposição da cópia pública.
+
+Não usar a raiz do repositório como armazenamento de produção nem configurar `BOOK_FILES_DIR=..`. Depois de confirmar a migração e os downloads em produção, os ficheiros pagos e os PDFs adicionais que não devam ser públicos devem ser removidos da árvore pública do GitHub ou o repositório deve ter a visibilidade ajustada, preservando os ficheiros-fonte num local privado autorizado. Os dois PDFs gratuitos devem continuar disponíveis pela rota pública própria.
+
+## Testes de produção
+
+O workflow automatizado verifica:
+- saúde da API e ligação ao R2;
+- catálogo com 32 registos (2 gratuitos + 30 pagos);
+- os dois downloads gratuitos, incluindo HTTP, MIME, assinatura PDF e tamanho;
+- os 30 PDFs pagos, nomes, assinatura e correspondência de capa;
+- as 30 capas publicadas com HTTP 200 e MIME WebP.
+
+Ainda é necessário executar a migração R2 e confirmar, por leitura autenticada, os 30 downloads pagos e o limite independente de três downloads por livro. O teste de pagamento real/sandbox é separado da validação dos ficheiros e não deve iniciar qualquer cobrança real automaticamente.
