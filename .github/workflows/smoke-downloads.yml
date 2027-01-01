@@ -38,7 +38,7 @@ jobs:
           curl --connect-timeout 10 --max-time 30 -fsS https://biblioteca-api-hl51.onrender.com/api/books >/tmp/books.json
           node -e 'const x=require("/tmp/books.json"); if (!Array.isArray(x.books) || x.books.length !== 32) { console.error("Esperados 32 livros; recebidos:", x.books?.length); process.exit(1); } console.log("Catálogo OK:", x.books.length, "livros");'
           curl --connect-timeout 10 --max-time 30 -fsS https://biblioteca-api-hl51.onrender.com/api/books/livro-01 >/tmp/book.json
-          node -e 'const x=require("/tmp/book.json"); if (x.book?.title !== "A Arte de Pensar Claramente") { console.error("Livro 01 não corresponde ao catálogo", x); process.exit(1); } console.log("Livro 01 e respetivo registo confirmados; armazenamento pago é verificado separadamente");'
+          node -e 'const x=require("/tmp/book.json"); if (x.book?.title !== "A Arte de Pensar Claramente — Rolf Dobelli") { console.error("Livro 01 não corresponde ao catálogo", x); process.exit(1); } console.log("Livro 01 e respetivo registo confirmados; armazenamento pago é verificado separadamente");'
 
       - name: Testar os dois downloads gratuitos
         run: |
