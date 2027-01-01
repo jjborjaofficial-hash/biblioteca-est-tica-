@@ -5,7 +5,7 @@ Atualizado em 2027-01-01.
 ## Estado implementado
 
 - Os dois PDFs gratuitos continuam fixos: **Pai Rico, Pai Pobre** e **O Homem Mais Rico da Babilónia**.
-- Os downloads gratuitos usam uma rota allowlist no frontend e não exigem conta.
+- Os downloads gratuitos usam uma rota allowlist `/free-samples/:slug` no frontend e não exigem conta.
 - O catálogo pago inicial contém 30 registos, cada um com título real, nome de ficheiro (`fileKey`) e capa associada.
 - O seed do backend sincroniza 2 livros gratuitos + 30 pagos.
 - A página do catálogo usa as capas extraídas; a página de detalhe e a área pessoal só devem apresentar a ação de download paga quando o armazenamento estiver configurado.
