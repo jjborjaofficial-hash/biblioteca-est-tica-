@@ -10,18 +10,17 @@ declare global {
   }
 }
 
-export function AdcashDisplay() {
+function AdcashBanner({ zoneId, minHeight, maxWidth }: { zoneId: string; minHeight: number; maxWidth: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const zoneId = "12615734";
     const container = containerRef.current;
     if (!container) return;
 
+    let cancelled = false;
     const renderBanner = () => {
-      if (!window.aclib?.runBanner || !container.isConnected) return;
-
-      // Keep the AdCash call script inside its display container.
+      if (cancelled || !window.aclib?.runBanner || !container.isConnected || container.dataset.adcashRendered === "true") return;
+      container.dataset.adcashRendered = "true";
       const tag = document.createElement("script");
       tag.type = "text/javascript";
       tag.text = `window.aclib && window.aclib.runBanner({ zoneId: '${zoneId}' });`;
@@ -30,7 +29,7 @@ export function AdcashDisplay() {
 
     if (window.aclib?.runBanner) {
       renderBanner();
-      return;
+      return () => { cancelled = true; };
     }
 
     let library = document.getElementById("aclib") as HTMLScriptElement | null;
@@ -43,9 +42,12 @@ export function AdcashDisplay() {
       document.head.prepend(library);
     }
 
-    library.addEventListener("load", renderBanner, { once: true });
-    return () => library?.removeEventListener("load", renderBanner);
-  }, []);
+    library.addEventListener("load", renderBanner);
+    return () => {
+      cancelled = true;
+      library?.removeEventListener("load", renderBanner);
+    };
+  }, [zoneId]);
 
   return (
     <div
@@ -53,7 +55,9 @@ export function AdcashDisplay() {
       aria-label="Publicidade"
       style={{
         width: "100%",
-        minHeight: 90,
+        maxWidth,
+        minHeight,
+        margin: "16px auto",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
@@ -61,4 +65,12 @@ export function AdcashDisplay() {
       }}
     />
   );
+}
+
+export function AdcashDisplay() {
+  return <AdcashBanner zoneId="12615734" minHeight={90} maxWidth={728} />;
+}
+
+export function AdcashDisplaySquare() {
+  return <AdcashBanner zoneId="12615758" minHeight={250} maxWidth={300} />;
 }
