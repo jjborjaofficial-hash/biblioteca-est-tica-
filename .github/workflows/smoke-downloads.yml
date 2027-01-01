@@ -1,0 +1,62 @@
+name: Smoke test — Biblioteca Digital
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/src/app/api/free-samples/**"
+      - "frontend/private-samples/**"
+      - "frontend/src/lib/book-presentation.ts"
+      - "backend/livros/catalogo.json"
+      - "backend/src/lib/book-storage.ts"
+      - ".github/workflows/smoke-downloads.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Aguardar API do backend
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --connect-timeout 10 --max-time 20 -fsS https://biblioteca-api-hl51.onrender.com/api/health >/tmp/health.json; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            echo "Backend ainda a arrancar ($attempt/30)"
+            sleep 10
+          done
+          echo "Backend não respondeu dentro do prazo"
+          exit 1
+
+      - name: Confirmar catálogo sincronizado
+        run: |
+          curl --connect-timeout 10 --max-time 30 -fsS https://biblioteca-api-hl51.onrender.com/api/books >/tmp/books.json
+          node -e 'const x=require("/tmp/books.json"); if (!Array.isArray(x.books) || x.books.length !== 32) { console.error("Esperados 32 livros; recebidos:", x.books?.length); process.exit(1); } console.log("Catálogo OK:", x.books.length, "livros");'
+          curl --connect-timeout 10 --max-time 30 -fsS https://biblioteca-api-hl51.onrender.com/api/books/livro-01 >/tmp/book.json
+          node -e 'const x=require("/tmp/book.json"); if (x.book?.hasFile !== true) { console.error("Livro 01 sem PDF associado", x); process.exit(1); } console.log("Livro 01 marcado com PDF associado");'
+
+      - name: Testar os dois downloads gratuitos
+        run: |
+          set -euo pipefail
+          for slug in pai-rico-pai-pobre o-homem-mais-rico-da-babilonia; do
+            headers="$(mktemp)"
+            pdf="$(mktemp)"
+            curl --connect-timeout 10 --max-time 90 --retry 6 --retry-delay 10 --retry-all-errors -fsS -D "$headers" -o "$pdf" "https://biblioteca-estatica.onrender.com/api/free-samples/$slug"
+            grep -qi '^content-type: application/pdf' "$headers"
+            head -c 5 "$pdf" | grep -q '%PDF-'
+            test "$(wc -c < "$pdf")" -gt 10000
+            echo "$slug: HTTP 200, application/pdf, assinatura PDF válida ($(wc -c < "$pdf") bytes)"
+            rm -f "$headers" "$pdf"
+          done
+
+      - name: Confirmar capas publicadas
+        run: |
+          for cover in a-arte-de-pensar-claramente.webp 17-mindset-a-nova-psicologia-do-sucesso-carol-dweck.webp; do
+            curl --connect-timeout 10 --max-time 30 --retry 4 --retry-delay 5 --retry-all-errors -fsS "https://biblioteca-estatica.onrender.com/images/capas/$cover" -o /dev/null
+            echo "$cover: OK"
+          done
