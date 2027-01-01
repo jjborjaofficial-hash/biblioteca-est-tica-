@@ -44,7 +44,7 @@ jobs:
           from PIL import Image
 
           output = Path("frontend/public/images/capas")
-          downloads = Path("frontend/public/downloads")
+          downloads = Path("frontend/private-samples")
           data_dir = Path("frontend/public/data")
           output.mkdir(parents=True, exist_ok=True)
           downloads.mkdir(parents=True, exist_ok=True)
@@ -123,7 +123,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/images/capas/*.webp frontend/public/downloads frontend/public/data/pdf-covers.json
+          git add frontend/public/images/capas/*.webp frontend/private-samples frontend/public/data/pdf-covers.json
           if git diff --cached --quiet; then
             echo "As capas e os PDFs gratuitos já estão actualizados."
             exit 0
