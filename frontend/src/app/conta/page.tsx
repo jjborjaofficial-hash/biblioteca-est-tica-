@@ -6,10 +6,10 @@ import { PaymentStatusRefresh } from "@/components/payment-status-refresh";
 
 export const dynamic = "force-dynamic";
 
-function DownloadAction({ slug, title, hasFile, remaining, downloadUrl }: { slug: string; title: string; hasFile: boolean; remaining?: number; downloadUrl?: string }) {
-  if (!hasFile && !downloadUrl) return <span className="download-unavailable" aria-label="PDF ainda não disponível">Indisponível</span>;
+function DownloadAction({ slug, title, hasFile, remaining }: { slug: string; title: string; hasFile: boolean; remaining?: number }) {
+  if (!hasFile) return <span className="download-unavailable" aria-label="PDF ainda não disponível">Indisponível</span>;
   if (remaining === 0) return <span className="download-exhausted" aria-label="Limite de downloads atingido">Limite atingido</span>;
-  return <a className="download-action" href={downloadUrl || `/api/downloads/${encodeURIComponent(slug)}`} aria-label={`Descarregar ${title}`} title="Descarregar PDF">
+  return <a className="download-action" href={`/api/downloads/${encodeURIComponent(slug)}`} aria-label={`Descarregar ${title}`} title="Descarregar PDF">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.75v11.5m0 0 4.25-4.25M12 15.25l-4.25-4.25M4.75 17.25v2A1.5 1.5 0 0 0 6.25 20.75h11.5a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
   </a>;
 }
@@ -29,7 +29,7 @@ export default async function AccountPage() {
         <div className="section-heading"><div><h2>Os teus livros gratuitos</h2><p>Disponíveis na tua conta.</p></div></div>
         {free.length ? <div className="account-book-list">{free.map(book => <article className="account-book-row" key={book.id}>
           <div className="account-book-info"><span className="account-book-type">GRATUITO</span><h3>{book.title}</h3></div>
-          <DownloadAction slug={book.slug} title={book.title} hasFile={book.hasFile} downloadUrl={book.downloadUrl} />
+          <Link className="download-action" href="/registar#free-downloads" aria-label={`Descarregar ${book.title} na página de registo`} title="Abrir os PDFs gratuitos"><span aria-hidden="true">↓</span></Link>
         </article>)}</div> : <div className="panel"><p>Os livros gratuitos serão apresentados aqui.</p></div>}
       </section>
       <section>
