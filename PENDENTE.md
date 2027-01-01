@@ -39,7 +39,7 @@
 - [x] Variáveis do frontend reduzidas a `BACKEND_URL` e `NODE_ENV`; credenciais e base de dados ficam no backend.
 - [ ] Confirmar que o redeploy do frontend após a limpeza das variáveis terminou em LIVE.
 - [ ] Verificar no Render que `EPAY_SECRET_KEY` começa por `sk_live_` ou `sk_test_`; não pode ser `pk_live_`.
-- [ ] Criar e configurar um novo `EPAY_WEBHOOK_SECRET` (`whsec_`) se for usado o webhook geral; o segredo anterior foi revogado.
+- [ ] Validar em sandbox a assinatura do webhook geral e a reconciliação ePay; não iniciar cobrança real neste teste.
 - [ ] Testar proxy no navegador, autenticação, catálogo, conta, checkout e downloads ponta a ponta.
 - [ ] Investigar e corrigir com segurança as 6 vulnerabilidades reportadas pelo `npm install` no backend (1 moderada e 5 altas), identificando primeiro os pacotes afectados.
 - [x] Criar adaptador de armazenamento privado S3-compatible no backend.
@@ -48,7 +48,7 @@
 ## Estado
 Código-base implementado no GitHub. Frontend e backend estão separados e os dois serviços fizeram deploy LIVE, incluindo a limpeza das variáveis do frontend e o adaptador de armazenamento privado. A plataforma não está pronta para vendas reais. O checkout ainda precisa de teste real em sandbox; nenhuma transacção ePay foi confirmada. O repositório continua público e contém PDFs na raiz; consultar o bloqueador de segurança acima antes de vendas públicas.
 
-- [ ] Executar e validar o workflow GitHub Actions de extracção das três capas reais; confirmar os três WebP gerados, a integração visual e o deploy Render.
+- [x] Workflow GitHub Actions validou as 30 associações de capas e confirmou os ficheiros publicados (run `53201460676`).
 
 ## Integração Debito Pay — Visa/Mastercard
 - [x] Adicionado o fornecedor DEBITOPAY às encomendas, mantendo EPAY como fornecedor por defeito.
@@ -58,13 +58,13 @@ Código-base implementado no GitHub. Frontend e backend estão separados e os do
 - [x] Adicionado tratamento de falha e reembolso; eventos de payout são autenticados e reconhecidos, mas não alteram compras de livros.
 - [x] Adicionada reconciliação de estado pela API Debito Pay, para o caso de o webhook atrasar.
 - [x] Configurado no Render `DEBITOPAY_WALLET_CODE=43583` por decisão explícita do utilizador, reutilizando o mesmo identificador apresentado nos prints da carteira. A API ainda tem de confirmar se aceita este valor como `wallet_code`.
-- [ ] Configurar no backend Render `DEBITOPAY_API_KEY` (sk_live) e `DEBITOPAY_WEBHOOK_SECRET` (whsec do webhook activo); estas duas variáveis não aparecem na lista de variáveis directas do serviço. Confirmar também se existem em grupo de ambiente ligado.
+- [x] Confirmada a presença das variáveis `DEBITOPAY_API_KEY` e `DEBITOPAY_WEBHOOK_SECRET` na configuração do backend Render; os valores não são expostos nos documentos. Continua pendente validar a aceitação pela API.
 - [ ] Confirmar que o domínio `biblioteca-estatica.onrender.com` está autorizado na carteira Visa/Mastercard.
 - [x] Confirmado deploy LIVE do backend com migração Prisma aplicada; commit `24d21d3f01956733d7b22c1cf3da01c06d9bb590` (Render deploy `dep-dcr1aiivcj2c73d7s86g`).
 - [ ] Executar o teste de webhook no painel Debito Pay e confirmar HTTP 200 em Entregas recentes.
 - [ ] Confirmar que o evento de teste aparece em Entregas recentes com resposta HTTP 200.
 - [x] Página própria `/checkout/cartao` e integração do formulário transparente compiladas e publicadas no Render (frontend LIVE; deploy `dep-dcr7ufh2i80s73abne50`).
-- [ ] Configurar/confirmar `DEBITOPAY_API_KEY` e `DEBITOPAY_WEBHOOK_SECRET` no backend Render; a lista de variáveis directas continua sem mostrar estas duas chaves, e sem a API key a sessão transparente não pode ser criada.
+- [x] Confirmada a presença das variáveis `DEBITOPAY_API_KEY` e `DEBITOPAY_WEBHOOK_SECRET` no backend Render; falta validar sessão transparente e webhook em sandbox.
 - [ ] Validar que o domínio `biblioteca-estatica.onrender.com` está autorizado na carteira e que o valor configurado `43583` é aceite pela API como `wallet_code`.
 - [ ] Fazer teste Visa/Mastercard em sandbox: carregar os campos bancários, submeter cartão de teste, completar 3D Secure quando solicitado, receber webhook HTTP 200 e confirmar desbloqueio do pacote.
 - [ ] Fazer teste de checkout Visa/Mastercard em sandbox antes de qualquer cobrança live.
@@ -72,7 +72,7 @@ Código-base implementado no GitHub. Frontend e backend estão separados e os do
 
 ## Jornada simplificada de compra e acesso — 2026-12-31
 - [x] Simplificada a página inicial: destaque dos 2 PDFs gratuitos e ligação directa para os detalhes do lote completo.
-- [x] Criada a página `/lote` com a lista dos PDFs pagos e CTA único para adquirir o pacote por 99 MT.
+- [x] Criada a página `/lote` com a lista dos PDFs pagos e CTA único para adquirir o pacote por 109 MT.
 - [x] Simplificado o catálogo: os títulos pagos deixam de ocupar uma lista longa na página principal do catálogo; a lista completa fica na página dedicada do lote.
 - [x] Páginas de entrar e criar conta passam a mostrar os 2 PDFs gratuitos acima do formulário de autenticação.
 - [x] Corrigido o destino de autenticação ao abrir um livro: depois de entrar/criar conta, o utilizador regressa ao livro que pretendia abrir.
