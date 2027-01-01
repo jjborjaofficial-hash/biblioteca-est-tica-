@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/extract-featured-covers.yml'
       - '*.pdf'
+      - 'frontend/src/lib/book-presentation.ts'
 
 permissions:
   contents: write
@@ -112,7 +113,7 @@ jobs:
               print(f"PDF gratuito publicado: {downloads / public_name}")
 
           (data_dir / "pdf-covers.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8",
           )
           print(f"Total de capas extraídas: {len(manifest)}")
