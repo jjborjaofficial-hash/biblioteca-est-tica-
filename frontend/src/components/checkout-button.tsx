@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { BUNDLE_PRICE_MZN } from "@/lib/product";
 
 type Provider = "EPAY" | "DEBITOPAY";
 
@@ -45,7 +46,7 @@ export function CheckoutButton() {
         <small>Processamento através da Debito Pay</small>
       </button>
     </div>
-    {provider === "DEBITOPAY" ? <button type="button" className="payment-continue" onClick={() => router.push("/checkout/cartao")}>Continuar com Visa/Mastercard · 99 MT</button> : <button type="button" className="payment-continue" onClick={startEpay} disabled={busy}>{busy ? "A preparar…" : "Continuar com M-Pesa/e-Mola · 99 MT"}</button>}
+    {provider === "DEBITOPAY" ? <button type="button" className="payment-continue" onClick={() => router.push("/checkout/cartao")}>Continuar com Visa/Mastercard · {BUNDLE_PRICE_MZN} MT</button> : <button type="button" className="payment-continue" onClick={startEpay} disabled={busy}>{busy ? "A preparar…" : `Continuar com M-Pesa/e-Mola · ${BUNDLE_PRICE_MZN} MT`}</button>}
     {message && <p className="notice" role="status">{message}</p>}
   </div>;
 }
