@@ -1,1 +1,1 @@
-export const BUNDLE_PRICE_MZN = 99;
+export const BUNDLE_PRICE_MZN = 109;
