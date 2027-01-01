@@ -18,12 +18,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     <main>
       <section className="panel">
         <span className={book.isFree ? "pill" : "pill locked"}>{book.isFree ? "Livro gratuito" : "Parte do pacote completo"}</span>
-        <h1>{book.title}</h1>
+        {book.coverUrl && <img className="book-detail-cover" src={book.coverUrl} alt={`Capa de ${book.title}`} />}<h1>{book.title}</h1>
         <p>{book.description || "Um título da Biblioteca Digital, pronto para fazer parte da tua próxima leitura."}</p>
         {!user && <div className="notice"><strong>Este PDF está disponível através da tua conta.</strong><p><Link href={loginHref}>Iniciar sessão</Link> ou <Link href={registerHref}>criar conta</Link> para continuar.</p></div>}
         {user && allowed && <>
           <p>Este livro está disponível na tua conta.</p>
-          {book.hasFile ? <>
+          {book.isFree && book.downloadUrl ? <a className="button" href={book.downloadUrl} download>Descarregar PDF ↓</a> : book.hasFile ? <>
             <div className="notice">Já utilizaste {used} de 3 downloads deste PDF. Restam {remaining}.</div>
             {remaining > 0 ? <a className="button" href={`/api/downloads/${encodeURIComponent(book.slug)}`}>Descarregar PDF ↓</a> : <p>Atingiste o limite de 3 downloads deste livro.</p>}
           </> : <p>O PDF deste livro ainda não foi disponibilizado.</p>}
