@@ -1,4 +1,4 @@
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -27,6 +27,31 @@ function s3Config(): S3Config | null {
     throw new Error("BOOK_STORAGE_NOT_CONFIGURED");
   }
   return { endpoint, bucket, accessKeyId, secretAccessKey };
+}
+
+export async function checkS3BookStorage(): Promise<{ configured: boolean; reachable: boolean }> {
+  let config: S3Config | null;
+  try {
+    config = s3Config();
+  } catch {
+    return { configured: false, reachable: false };
+  }
+  if (!config) return { configured: false, reachable: false };
+
+  try {
+    const client = new S3Client({
+      region: process.env.S3_REGION || "auto",
+      endpoint: config.endpoint,
+      forcePathStyle: true,
+      credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+    });
+    await client.send(new HeadBucketCommand({ Bucket: config.bucket }), {
+      abortSignal: AbortSignal.timeout(5000),
+    });
+    return { configured: true, reachable: true };
+  } catch {
+    return { configured: true, reachable: false };
+  }
 }
 
 export async function readBookFile(key: string): Promise<Buffer> {
