@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 declare global {
   interface Window {
     aclib?: {
-      runBanner: (options: { zoneId: string }) => void;
-      runInPagePush: (options: { zoneId: string; maxAds: number }) => void;
+      runBanner: (options: { zoneId: string; renderIn: string }) => void;
+      runInPagePush: (options: { zoneId: string }) => void;
       runPop: (options: { zoneId: string }) => void;
     };
   }
@@ -15,11 +15,15 @@ declare global {
 function useAdcashLibrary(onReady: () => void) {
   useEffect(() => {
     let cancelled = false;
-    const ready = () => { if (!cancelled) onReady(); };
+    const ready = () => {
+      if (!cancelled && window.aclib) onReady();
+    };
+
     if (window.aclib) {
       ready();
       return () => { cancelled = true; };
     }
+
     let library = document.getElementById("aclib") as HTMLScriptElement | null;
     if (!library) {
       library = document.createElement("script");
@@ -27,8 +31,9 @@ function useAdcashLibrary(onReady: () => void) {
       library.type = "text/javascript";
       library.src = "https://acscdn.com/script/aclib.js";
       library.async = true;
-      document.head.prepend(library);
+      document.head.appendChild(library);
     }
+
     library.addEventListener("load", ready);
     return () => {
       cancelled = true;
@@ -39,17 +44,36 @@ function useAdcashLibrary(onReady: () => void) {
 
 function AdcashBanner({ zoneId, minHeight, maxWidth }: { zoneId: string; minHeight: number; maxWidth: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const renderBanner = () => {
+  const selector = `#adcash-zone-${zoneId}`;
+
+  const renderBanner = useCallback(() => {
     const container = containerRef.current;
-    if (!container || !window.aclib?.runBanner || !container.isConnected || container.dataset.adcashRendered === "true") return;
+    if (!container || !container.isConnected || !window.aclib?.runBanner) return;
+    if (container.dataset.adcashRendered === "true") return;
+
     container.dataset.adcashRendered = "true";
-    const tag = document.createElement("script");
-    tag.type = "text/javascript";
-    tag.text = `window.aclib && window.aclib.runBanner({ zoneId: '${zoneId}' });`;
-    container.appendChild(tag);
-  };
+    window.aclib.runBanner({ zoneId, renderIn: selector });
+  }, [zoneId, selector]);
+
   useAdcashLibrary(renderBanner);
-  return <div ref={containerRef} aria-label="Publicidade" style={{ width: "100%", maxWidth, minHeight, margin: "16px auto", display: "flex", justifyContent: "center", alignItems: "center", overflow: "hidden" }} />;
+
+  return (
+    <div
+      id={`adcash-zone-${zoneId}`}
+      ref={containerRef}
+      aria-label="Publicidade"
+      style={{
+        width: "100%",
+        maxWidth,
+        minHeight,
+        margin: "16px auto",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        overflow: "hidden",
+      }}
+    />
+  );
 }
 
 export function AdcashDisplay() {
@@ -62,18 +86,15 @@ export function AdcashDisplaySquare() {
 
 export function AdcashEngagementFormats() {
   const initialized = useRef(false);
-  const initialize = () => {
+
+  const initialize = useCallback(() => {
     if (initialized.current || !window.aclib?.runInPagePush || !window.aclib.runPop) return;
+
     initialized.current = true;
-    const push = document.createElement("script");
-    push.type = "text/javascript";
-    push.text = "window.aclib.runInPagePush({ zoneId: '12615742', maxAds: 2 });";
-    document.body.appendChild(push);
-    const pop = document.createElement("script");
-    pop.type = "text/javascript";
-    pop.text = "window.aclib.runPop({ zoneId: '12615750' });";
-    document.body.appendChild(pop);
-  };
+    window.aclib.runInPagePush({ zoneId: "12615742" });
+    window.aclib.runPop({ zoneId: "12615750" });
+  }, []);
+
   useAdcashLibrary(initialize);
   return null;
 }
