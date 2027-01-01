@@ -29,7 +29,7 @@ O workflow `.github/workflows/smoke-downloads.yml` verifica automaticamente os 3
 O backend usa Cloudflare R2 através do adaptador S3, com leitura privada pelo servidor. As variáveis de ligação R2 estão configuradas no serviço backend Render e a verificação de saúde confirmou o bucket configurado e acessível. O acesso ao bucket não prova, por si só, que os 30 objectos já foram carregados.
 
 A ferramenta `backend/scripts/migrate-books-to-r2.ts`:
-1. exige a pasta de origem autorizada através de `SOURCE_PDFS_DIR`;
+1. obtém os ficheiros pela origem versionada do repositório (ou por `SOURCE_PDFS_DIR`, quando fornecida);
 2. valida os 30 ficheiros antes de escrever qualquer objecto;
 3. verifica assinatura PDF, nomes únicos e segurança dos caminhos;
 4. envia cada PDF para o bucket privado;
@@ -38,7 +38,9 @@ A ferramenta `backend/scripts/migrate-books-to-r2.ts`:
 Comando de simulação: `npm run migrate:books -- --dry-run`.
 Comando de migração: `npm run migrate:books`.
 
-**Estado da migração:** ferramenta implementada; os 30 objectos ainda não estão confirmados no R2. O serviço backend Render está a receber o deploy da ferramenta. O processo de migração ainda precisa de ser executado num ambiente que tenha simultaneamente os PDFs de origem, `SOURCE_PDFS_DIR` e as credenciais R2. Não declarar downloads pagos concluídos até confirmar 30/30 objectos no bucket.
+A execução única em produção é controlada pela variável `RUN_BOOK_MIGRATION=true` no backend Render. O arranque executa a migração antes de iniciar o servidor; depois de confirmar 30/30, a variável deve regressar a `false` para evitar trabalho repetido em reinícios futuros.
+
+**Estado da migração:** ferramenta e execução única no arranque implementadas; ainda não foi confirmada a presença de 30/30 objectos no R2. Não declarar downloads pagos concluídos até a execução e a verificação terminarem.
 
 ## Segurança do repositório
 
