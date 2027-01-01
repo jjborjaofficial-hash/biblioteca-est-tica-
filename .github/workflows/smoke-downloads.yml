@@ -28,6 +28,7 @@ jobs:
           for attempt in $(seq 1 30); do
             if curl --connect-timeout 10 --max-time 20 -fsS https://biblioteca-api-hl51.onrender.com/api/health >/tmp/health.json; then
               cat /tmp/health.json
+              node -e 'const h=require("/tmp/health.json"); if (h.storage?.configured !== true || h.storage?.reachable !== true) { console.error("Cloudflare R2 ainda não está acessível:", h.storage); process.exit(1); } console.log("Cloudflare R2: configurado e acessível");'
               exit 0
             fi
             echo "Backend ainda a arrancar ($attempt/30)"
