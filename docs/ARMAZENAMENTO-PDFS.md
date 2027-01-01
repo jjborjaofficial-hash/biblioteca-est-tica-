@@ -11,6 +11,15 @@ Atualizado em 2027-01-01.
 - A página do catálogo usa as capas extraídas; a página de detalhe e a área pessoal só devem apresentar a ação de download paga quando o armazenamento estiver configurado.
 - O workflow `.github/workflows/smoke-downloads.yml` testa a API, o catálogo, os dois downloads gratuitos (HTTP, MIME, assinatura PDF e tamanho) e duas capas publicadas.
 
+## Verificação em produção — 2027-01-01
+
+- Frontend Render: deploy `dep-dcrq3mcaqiuc73afm50g`, estado `live`, commit `4b7fa61`.
+- Backend Render: deploy `dep-dcrq2113iqcc73frb5sg`, estado `live`, commit `c6d1379`.
+- API: 32 livros confirmados (2 gratuitos + 30 pagos).
+- Downloads gratuitos: ambos testados externamente com HTTP 200, MIME `application/pdf` e assinatura PDF válida. Pai Rico, Pai Pobre: 6.786.244 bytes; O Homem Mais Rico da Babilónia: 897.703 bytes.
+- Capas do lote: 30/30 testadas no site, HTTP 200, MIME `image/webp`, e associação única a cada PDF.
+- Workflow de smoke tests: [execução 53141606719 — sucesso](https://github.com/jjborjaofficial-hash/biblioteca-est-tica-/actions/runs/53141606719).
+
 ## Segurança — bloqueio atual
 
 O repositório GitHub `jjborjaofficial-hash/biblioteca-est-tica-` está atualmente **público** e contém PDFs na raiz. Consequentemente, os ficheiros aí guardados podem ser obtidos diretamente no GitHub, sem passar pelo checkout nem pelos limites de download. Não é seguro tratar a raiz do repositório como armazenamento privado de livros pagos.
