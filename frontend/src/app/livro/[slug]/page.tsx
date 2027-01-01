@@ -23,7 +23,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         {!user && <div className="notice"><strong>Este PDF está disponível através da tua conta.</strong><p><Link href={loginHref}>Iniciar sessão</Link> ou <Link href={registerHref}>criar conta</Link> para continuar.</p></div>}
         {user && allowed && <>
           <p>Este livro está disponível na tua conta.</p>
-          {book.isFree && book.downloadUrl ? <a className="button" href={book.downloadUrl} download>Descarregar PDF ↓</a> : book.hasFile ? <>
+          {book.isFree ? <Link className="button" href="/registar#free-downloads">Descarregar na página de registo ↓</Link> : book.hasFile ? <>
             <div className="notice">Já utilizaste {used} de 3 downloads deste PDF. Restam {remaining}.</div>
             {remaining > 0 ? <a className="button" href={`/api/downloads/${encodeURIComponent(book.slug)}`}>Descarregar PDF ↓</a> : <p>Atingiste o limite de 3 downloads deste livro.</p>}
           </> : <p>O PDF deste livro ainda não foi disponibilizado.</p>}
