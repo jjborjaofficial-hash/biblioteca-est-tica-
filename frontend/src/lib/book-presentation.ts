@@ -6,8 +6,8 @@ export type BookPresentation = {
 };
 
 export const BOOK_PRESENTATION: Record<string, BookPresentation> = {
-  "gratuito-01": { title: "Pai Rico, Pai Pobre — Edição de 20 anos atualizada e ampliada: O que os ricos ensinam a seus filhos sobre dinheiro", coverUrl: "/images/capas/pai-rico-pai-pobre.webp", downloadUrl: "/api/free-samples/pai-rico-pai-pobre" },
-  "gratuito-02": { title: "O Homem Mais Rico da Babilónia", coverUrl: "/images/capas/o-homem-mais-rico-da-babilonia.webp", downloadUrl: "/api/free-samples/o-homem-mais-rico-da-babilonia" },
+  "gratuito-01": { title: "Pai Rico, Pai Pobre — Edição de 20 anos atualizada e ampliada: O que os ricos ensinam a seus filhos sobre dinheiro", coverUrl: "/images/capas/pai-rico-pai-pobre.webp", downloadUrl: "/free-samples/pai-rico-pai-pobre" },
+  "gratuito-02": { title: "O Homem Mais Rico da Babilónia", coverUrl: "/images/capas/o-homem-mais-rico-da-babilonia.webp", downloadUrl: "/free-samples/o-homem-mais-rico-da-babilonia" },
   "livro-01": { title: "A Arte de Pensar Claramente — Rolf Dobelli", coverUrl: "/images/capas/a-arte-de-pensar-claramente.webp" },
   "livro-02": { title: "Como Convencer as Pessoas a Fazer o que Você Quer — Susan M. Weinschenk", coverUrl: "/images/capas/como-convencer-as-pessoas-a-fazer-o-que-voce-quer.webp" },
   "livro-03": { title: "Como Ter Coragem, Serenidade e Confiança — Paramhansa Yogananda", coverUrl: "/images/capas/como-ter-coragem-serenidade-e-confianca.webp" },
