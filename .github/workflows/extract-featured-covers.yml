@@ -1,26 +1,23 @@
-name: Extract featured PDF covers
+name: Extract all PDF covers and publish free samples
 
 on:
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/extract-featured-covers.yml'
-      - 'o-homem-mais-rico-da-babilonia.pdf'
-      - 'Pai Rico, Pai Pobre - Edição de 20 anos atualizada e ampliada O que os ricos ensinam a seus filhos sobre dinheiro (Robert T. Kiyosaki)).pdf'
-      - 'A arte de pensar claramente -- Rolf Dobelli -- ( WeLib.org ).pdf'
-      - 'Mais-Esperto-que-o-Diabo-Napoleon-Hill.pdf'
+      - '*.pdf'
 
 permissions:
   contents: write
 
 concurrency:
-  group: featured-pdf-covers
+  group: all-pdf-covers
   cancel-in-progress: false
 
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -36,45 +33,99 @@ jobs:
       - name: Install PDF image tools
         run: python -m pip install --disable-pip-version-check pymupdf pillow
 
-      - name: Extract and optimize the four covers
+      - name: Extract the first page of every repository PDF
         run: |
           python - <<'PY'
           from pathlib import Path
+          from io import BytesIO
+          import json, re, shutil, unicodedata
           import fitz
           from PIL import Image
-          from io import BytesIO
 
-          books = [
-              ("o-homem-mais-rico-da-babilonia.pdf", "o-homem-mais-rico-da-babilonia.webp"),
-              ("Pai Rico, Pai Pobre - Edição de 20 anos atualizada e ampliada O que os ricos ensinam a seus filhos sobre dinheiro (Robert T. Kiyosaki)).pdf", "pai-rico-pai-pobre.webp"),
-              ("A arte de pensar claramente -- Rolf Dobelli -- ( WeLib.org ).pdf", "a-arte-de-pensar-claramente.webp"),
-              ("Mais-Esperto-que-o-Diabo-Napoleon-Hill.pdf", "mais-esperto-que-o-diabo.webp"),
-          ]
           output = Path("frontend/public/images/capas")
+          downloads = Path("frontend/public/downloads")
+          data_dir = Path("frontend/public/data")
           output.mkdir(parents=True, exist_ok=True)
-          for source, target in books:
-              path = Path(source)
-              if not path.is_file():
-                  raise SystemExit(f"PDF em falta no repositório: {source}")
-              with fitz.open(path) as pdf:
+          downloads.mkdir(parents=True, exist_ok=True)
+          data_dir.mkdir(parents=True, exist_ok=True)
+
+          special = {
+              "Pai Rico, Pai Pobre - Edição de 20 anos atualizada e ampliada O que os ricos ensinam a seus filhos sobre dinheiro (Robert T. Kiyosaki)).pdf": ("pai-rico-pai-pobre", "Pai Rico, Pai Pobre — Edição de 20 anos atualizada e ampliada"),
+              "o-homem-mais-rico-da-babilonia.pdf": ("o-homem-mais-rico-da-babilonia", "O Homem Mais Rico da Babilónia"),
+              "A arte de pensar claramente -- Rolf Dobelli -- ( WeLib.org ).pdf": ("a-arte-de-pensar-claramente", "A Arte de Pensar Claramente"),
+              "Como convencer as pessoas a fazer o que você quer- 140 -- Susan M. Weinschenk -- ( WeLib.org ).pdf": ("como-convencer-as-pessoas-a-fazer-o-que-voce-quer", "Como Convencer as Pessoas a Fazer o que Você Quer"),
+              "Como ter coragem, serenidade e confiança (Paramhansa Yogananda).pdf": ("como-ter-coragem-serenidade-e-confianca", "Como Ter Coragem, Serenidade e Confiança"),
+              "Mais-Esperto-que-o-Diabo-Napoleon-Hill.pdf": ("mais-esperto-que-o-diabo", "Mais Esperto que o Diabo"),
+              "O-Poder-da-Acao-Paulo-Vieira.pdf": ("o-poder-da-acao", "O Poder da Ação"),
+              "O-heroi-e-o-fora-da-lei-Margaret-Mark-Carol-Pearson.pdf": ("o-heroi-e-o-fora-da-lei", "O Herói e o Fora da Lei"),
+              "Os seis pilares da autoestima - Nathaniel Branden.pdf": ("os-seis-pilares-da-autoestima", "Os Seis Pilares da Autoestima"),
+              "Os-5-Elementos-do-Pensamento-Eficaz.pdf": ("os-5-elementos-do-pensamento-eficaz", "Os 5 Elementos do Pensamento Eficaz"),
+              "Palavras mágicas - O que dizer e como dizer para conquistar -- Jonah Berger; Bruno Fiuza -- (.pdf": ("palavras-magicas", "Palavras Mágicas — O que Dizer e Como Dizer para Conquistar"),
+              "Quem-Pensa-Enriquece-Napoleon-Hill-1.pdf": ("quem-pensa-enriquece", "Quem Pensa Enriquece"),
+              "SCHOPENHAUER, A. A Arte de Escrever.pdf": ("a-arte-de-escrever", "A Arte de Escrever"),
+              "Sapiens uma Breve História da Humanidade - Yuval Noah Harari.pdf": ("sapiens", "Sapiens — Uma Breve História da Humanidade"),
+              "Seja-Foda-Caio-Carneiro.pdf": ("seja-foda", "Seja Foda"),
+              "Truques-da-Escrita-Howard-S.-Becker.pdf": ("truques-da-escrita", "Truques da Escrita"),
+              "Técnicas de conversação para principiantes Como agradar, discutir e se defender.pdf": ("tecnicas-de-conversacao-para-principiantes", "Técnicas de Conversação para Principiantes"),
+              "Verbal Judo_ The Gentle Art of Persuasion.pdf": ("verbal-judo", "Verbal Judo — The Gentle Art of Persuasion"),
+              "orwell - 1984.pdf": ("1984", "1984"),
+              "orwell - a revolução dos bichos.pdf": ("a-revolucao-dos-bichos", "A Revolução dos Bichos"),
+          }
+
+          def slugify(value):
+              value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode().lower()
+              return re.sub(r"[^a-z0-9]+", "-", value).strip("-")
+
+          pdfs = sorted(Path(".").glob("*.pdf"), key=lambda p: p.name.casefold())
+          if not pdfs:
+              raise SystemExit("Nenhum PDF encontrado na raiz do repositório.")
+
+          manifest = []
+          for source in pdfs:
+              slug, title = special.get(source.name, (slugify(source.stem), source.stem))
+              target = output / f"{slug}.webp"
+              with fitz.open(source) as pdf:
                   if pdf.page_count < 1:
-                      raise SystemExit(f"PDF sem páginas: {source}")
-                  page = pdf[0]
-                  pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                      raise SystemExit(f"PDF sem páginas: {source.name}")
+                  pix = pdf[0].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
                   image = Image.open(BytesIO(pix.tobytes("png"))).convert("RGB")
                   image.thumbnail((1200, 1800), Image.Resampling.LANCZOS)
-                  image.save(output / target, "WEBP", quality=84, method=6)
-              print(f"Gerada: {output / target} ({(output / target).stat().st_size} bytes)")
+                  image.save(target, "WEBP", quality=86, method=6)
+              manifest.append({
+                  "source": source.name,
+                  "title": title,
+                  "cover": f"/images/capas/{slug}.webp",
+                  "bytes": source.stat().st_size,
+              })
+              print(f"Capa extraída: {source.name} -> {target}")
+
+          # Apenas os dois PDFs gratuitos são publicados como downloads sem conta.
+          free_files = {
+              "Pai Rico, Pai Pobre - Edição de 20 anos atualizada e ampliada O que os ricos ensinam a seus filhos sobre dinheiro (Robert T. Kiyosaki)).pdf": "pai-rico-pai-pobre.pdf",
+              "o-homem-mais-rico-da-babilonia.pdf": "o-homem-mais-rico-da-babilonia.pdf",
+          }
+          for source_name, public_name in free_files.items():
+              source = Path(source_name)
+              if not source.is_file():
+                  raise SystemExit(f"PDF gratuito em falta: {source_name}")
+              shutil.copy2(source, downloads / public_name)
+              print(f"PDF gratuito publicado: {downloads / public_name}")
+
+          (data_dir / "pdf-covers.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          print(f"Total de capas extraídas: {len(manifest)}")
           PY
 
-      - name: Commit generated covers
+      - name: Commit generated covers and free sample PDFs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/images/capas/*.webp
+          git add frontend/public/images/capas/*.webp frontend/public/downloads frontend/public/data/pdf-covers.json
           if git diff --cached --quiet; then
-            echo "As capas já estão actualizadas."
+            echo "As capas e os PDFs gratuitos já estão actualizados."
             exit 0
           fi
-          git commit -m "assets: adicionar quatro capas reais ao destaque"
+          git commit -m "assets: extrair capas de todos os PDFs e publicar amostras gratuitas"
           git push origin HEAD:main
