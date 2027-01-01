@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isBookStorageConfigured } from "@/lib/book-storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,15 +27,13 @@ export async function GET() {
       orderBy: { sortOrder: "asc" },
       select: { id: true, slug: true, title: true, description: true, isFree: true, sortOrder: true, fileKey: true },
     }),
-    prisma.downloadGrant.findMany({
-      where: { userId: user.id },
-      select: { bookId: true, count: true },
-    }),
+    prisma.downloadGrant.findMany({ where: { userId: user.id }, select: { bookId: true, count: true } }),
   ]);
 
+  const storageReady = isBookStorageConfigured();
   const safeBook = (book: { fileKey: string | null; [key: string]: unknown }) => {
     const { fileKey, ...publicBook } = book;
-    return { ...publicBook, hasFile: Boolean(fileKey) };
+    return { ...publicBook, hasFile: Boolean(fileKey) && storageReady };
   };
 
   return NextResponse.json({
