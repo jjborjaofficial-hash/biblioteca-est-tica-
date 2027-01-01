@@ -26,7 +26,7 @@ O workflow `.github/workflows/smoke-downloads.yml` verifica automaticamente os 3
 
 ## Armazenamento privado
 
-O backend usa Cloudflare R2 através do adaptador S3, com leitura privada pelo servidor. As variáveis de ligação R2 estão configuradas no serviço backend Render e a verificação de saúde confirmou o bucket configurado e acessível. O acesso ao bucket não prova, por si só, que os 30 objectos já foram carregados.
+O backend usa Cloudflare R2 através do adaptador S3, com leitura privada pelo servidor. As variáveis de ligação R2 estão configuradas no serviço backend Render. Em 2027-01-01, a migração de produção confirmou 30/30 objectos carregados no bucket privado, cada um verificado por tamanho, MIME e SHA-256.
 
 A ferramenta `backend/scripts/migrate-books-to-r2.ts`:
 1. obtém os ficheiros pela origem versionada do repositório (ou por `SOURCE_PDFS_DIR`, quando fornecida);
@@ -40,7 +40,7 @@ Comando de migração: `npm run migrate:books`.
 
 A execução única em produção é controlada pela variável `RUN_BOOK_MIGRATION=true` no backend Render. O arranque executa a migração antes de iniciar o servidor; depois de confirmar 30/30, a variável deve regressar a `false` para evitar trabalho repetido em reinícios futuros.
 
-**Estado da migração:** ferramenta e execução única no arranque implementadas; ainda não foi confirmada a presença de 30/30 objectos no R2. Não declarar downloads pagos concluídos até a execução e a verificação terminarem.
+**Estado da migração:** <badge>30/30 concluídos</badge> Os 30 PDFs pagos foram enviados e cada objecto foi confirmado por `HeadObject`. Deploy final backend LIVE: `dep-dcs1iqijnfac73abv8i0`, commit `3c3aed414bada9db131ef2549f07e52c8021d76d`. A variável `RUN_BOOK_MIGRATION` foi reposta em `false` após a execução única.
 
 ## Segurança do repositório
 
@@ -57,4 +57,4 @@ O workflow automatizado verifica:
 - os 30 PDFs pagos, nomes, assinatura e correspondência de capa;
 - as 30 capas publicadas com HTTP 200 e MIME WebP.
 
-Ainda é necessário executar a migração R2 e confirmar, por leitura autenticada, os 30 downloads pagos e o limite independente de três downloads por livro. O teste de pagamento real/sandbox é separado da validação dos ficheiros e não deve iniciar qualquer cobrança real automaticamente.
+A migração R2 está concluída. Continua a ser necessário validar com uma conta de utilizador o fluxo de download pago e o limite independente de três downloads por livro. O teste de pagamento em sandbox é separado da validação dos ficheiros e não deve iniciar qualquer cobrança real automaticamente.
