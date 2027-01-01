@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getBackendUser } from "@/lib/backend-api";
+import { BUNDLE_PRICE_MZN } from "@/lib/product";
 import { BrandMark } from "@/components/brand-mark";
 import { DebitopayCardCheckout } from "@/components/debitopay-card-checkout";
 
@@ -20,8 +21,8 @@ export default async function CardCheckoutPage() {
           <div className="card-checkout-product">
             <h2>Pacote completo da Biblioteca Digital</h2>
             <p>Um pagamento desbloqueia todos os PDFs pagos disponíveis no catálogo.</p>
-            <ul><li>Pagamento único de 99 MT</li><li>Até 3 downloads por cada PDF</li><li>Desbloqueio após confirmação bancária</li></ul>
-            <div className="card-checkout-total"><span>Total a pagar</span><strong>99 MT</strong></div>
+            <ul><li>Pagamento único de {BUNDLE_PRICE_MZN} MT</li><li>Até 3 downloads por cada PDF</li><li>Desbloqueio após confirmação bancária</li></ul>
+            <div className="card-checkout-total"><span>Total a pagar</span><strong>{BUNDLE_PRICE_MZN} MT</strong></div>
           </div>
           <div className="card-checkout-form">
             <h2>Dados do comprador e do cartão</h2>
