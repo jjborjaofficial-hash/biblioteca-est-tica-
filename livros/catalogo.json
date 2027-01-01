@@ -2,196 +2,196 @@
   "free": [
     {
       "slug": "gratuito-01",
-      "title": "Livro gratuito 1",
-      "description": "",
+      "title": "Pai Rico, Pai Pobre — Edição de 20 anos atualizada e ampliada: O que os ricos ensinam a seus filhos sobre dinheiro",
+      "description": "PDF gratuito de demonstração.",
       "fileKey": null
     },
     {
       "slug": "gratuito-02",
-      "title": "Livro gratuito 2",
-      "description": "",
+      "title": "O Homem Mais Rico da Babilónia",
+      "description": "PDF gratuito de demonstração.",
       "fileKey": null
     }
   ],
   "paid": [
     {
       "slug": "livro-01",
-      "title": "Livro 01",
+      "title": "A Arte de Pensar Claramente — Rolf Dobelli",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-02",
-      "title": "Livro 02",
+      "title": "Como Convencer as Pessoas a Fazer o que Você Quer — Susan M. Weinschenk",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-03",
-      "title": "Livro 03",
+      "title": "Como Ter Coragem, Serenidade e Confiança — Paramhansa Yogananda",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-04",
-      "title": "Livro 04",
+      "title": "Mais Esperto que o Diabo — Napoleon Hill",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-05",
-      "title": "Livro 05",
+      "title": "O Poder da Ação — Paulo Vieira",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-06",
-      "title": "Livro 06",
+      "title": "O Herói e o Fora da Lei — Margaret Mark e Carol S. Pearson",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-07",
-      "title": "Livro 07",
+      "title": "Os Seis Pilares da Autoestima — Nathaniel Branden",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-08",
-      "title": "Livro 08",
+      "title": "Os 5 Elementos do Pensamento Eficaz",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-09",
-      "title": "Livro 09",
+      "title": "Palavras Mágicas — O que Dizer e Como Dizer para Conquistar — Jonah Berger e Bruno Fiuza",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-10",
-      "title": "Livro 10",
+      "title": "Quem Pensa Enriquece — Napoleon Hill",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-11",
-      "title": "Livro 11",
+      "title": "A Arte de Escrever — Arthur Schopenhauer",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-12",
-      "title": "Livro 12",
+      "title": "Sapiens: Uma Breve História da Humanidade — Yuval Noah Harari",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-13",
-      "title": "Livro 13",
+      "title": "Seja Foda — Caio Carneiro",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-14",
-      "title": "Livro 14",
+      "title": "Truques da Escrita — Howard S. Becker",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-15",
-      "title": "Livro 15",
+      "title": "Técnicas de Conversação para Principiantes: Como Agradar, Discutir e se Defender",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-16",
-      "title": "Livro 16",
+      "title": "Verbal Judo: The Gentle Art of Persuasion",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-17",
-      "title": "Livro 17",
+      "title": "1984 — George Orwell",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-18",
-      "title": "Livro 18",
+      "title": "A Revolução dos Bichos — George Orwell",
       "description": "",
       "fileKey": null
     },
     {
       "slug": "livro-19",
       "title": "Livro 19",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-20",
       "title": "Livro 20",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-21",
       "title": "Livro 21",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-22",
       "title": "Livro 22",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-23",
       "title": "Livro 23",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-24",
       "title": "Livro 24",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-25",
       "title": "Livro 25",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-26",
       "title": "Livro 26",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-27",
       "title": "Livro 27",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-28",
       "title": "Livro 28",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-29",
       "title": "Livro 29",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     },
     {
       "slug": "livro-30",
       "title": "Livro 30",
-      "description": "",
+      "description": "Título e ficheiro PDF ainda por confirmar no repositório.",
       "fileKey": null
     }
   ]
