@@ -29,7 +29,7 @@ export default async function AccountPage() {
         <div className="section-heading"><div><h2>Os teus livros gratuitos</h2><p>Disponíveis na tua conta.</p></div></div>
         {free.length ? <div className="account-book-list">{free.map(book => <article className="account-book-row" key={book.id}>
           <div className="account-book-info"><span className="account-book-type">GRATUITO</span><h3>{book.title}</h3></div>
-          <Link className="download-action" href="/registar#free-downloads" aria-label={`Descarregar ${book.title} na página de registo`} title="Abrir os PDFs gratuitos"><span aria-hidden="true">↓</span></Link>
+          <a className="download-action" href={book.downloadUrl || "/registar#free-downloads"} download={book.downloadUrl ? true : undefined} aria-label={`Descarregar ${book.title}`} title="Descarregar PDF"><span aria-hidden="true">↓</span></a>
         </article>)}</div> : <div className="panel"><p>Os livros gratuitos serão apresentados aqui.</p></div>}
       </section>
       <section>
