@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AdcashDisplay } from "@/components/adcash-auto-tag";
+import { AdcashDisplay, AdcashEngagementFormats } from "@/components/adcash-auto-tag";
 
 export const metadata: Metadata = {
   title: "Biblioteca Digital",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt"><body><AdcashDisplay />{children}</body></html>;
+  return <html lang="pt"><body><AdcashDisplay /><AdcashEngagementFormats />{children}</body></html>;
 }
