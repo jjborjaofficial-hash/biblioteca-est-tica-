@@ -7,8 +7,8 @@ import catalogue from "../livros/catalogo.json";
 const required = ["S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"] as const;
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
 const sourceDir = process.env.SOURCE_PDFS_DIR;
-if (!sourceDir) throw new Error("SOURCE_PDFS_DIR must point to the authorized local PDF folder.");
-const root = await realpath(sourceDir);
+const sourceBase = (process.env.SOURCE_PDFS_BASE_URL || "https://raw.githubusercontent.com/jjborjaofficial-hash/biblioteca-est-tica-/main/").replace(/\/$/, "") + "/";
+const root = sourceDir ? await realpath(sourceDir) : null;
 const client = new S3Client({
   region: process.env.S3_REGION || "auto",
   endpoint: process.env.S3_ENDPOINT,
@@ -24,6 +24,17 @@ if (keys.some(key => !key) || new Set(keys).size !== keys.length) {
   throw new Error("Paid catalogue contains a missing or duplicate fileKey.");
 }
 
+async function loadPdf(key: string): Promise<Buffer> {
+  if (root) {
+    const filePath = await realpath(path.resolve(root, key));
+    if (!filePath.startsWith(root + path.sep)) throw new Error(`File escapes source directory: ${key}`);
+    return readFile(filePath);
+  }
+  const response = await fetch(sourceBase + encodeURIComponent(key), { signal: AbortSignal.timeout(60_000) });
+  if (!response.ok) throw new Error(`Source PDF fetch failed for ${key}: HTTP ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
 // Preflight the complete lot before writing anything to R2. This prevents a
 // missing or malformed later file from leaving a silently partial migration.
 const validated = [];
@@ -32,9 +43,7 @@ for (const book of catalogue.paid) {
   if (key.startsWith("/") || key.includes("\\") || key.split("/").some(part => !part || part === "." || part === "..")) {
     throw new Error(`Unsafe fileKey for book: ${book.slug}`);
   }
-  const filePath = await realpath(path.resolve(root, key));
-  if (!filePath.startsWith(root + path.sep)) throw new Error(`File escapes source directory: ${book.slug}`);
-  const data = await readFile(filePath);
+  const data = await loadPdf(key);
   if (data.length < 8 || data.subarray(0, 5).toString("ascii") !== "%PDF-") {
     throw new Error(`Invalid PDF signature: ${book.slug}`);
   }
