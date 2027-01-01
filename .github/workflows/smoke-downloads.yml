@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Obter catálogo e manifesto de capas
+        uses: actions/checkout@v4
+
       - name: Aguardar API do backend
         run: |
           for attempt in $(seq 1 30); do
@@ -60,3 +63,40 @@ jobs:
             curl --connect-timeout 10 --max-time 30 --retry 4 --retry-delay 5 --retry-all-errors -fsS "https://biblioteca-estatica.onrender.com/images/capas/$cover" -o /dev/null
             echo "$cover: OK"
           done
+      - name: Verificar as 30 capas associadas ao lote
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures
+          import json
+          import os
+          import urllib.request
+
+          catalog = json.load(open("backend/livros/catalogo.json", encoding="utf-8"))
+          manifest = json.load(open("frontend/public/data/pdf-covers.json", encoding="utf-8"))
+          covers = {item["source"]: item["cover"] for item in manifest}
+          paid = catalog["paid"]
+          assert len(paid) == 30, f"Esperados 30 livros pagos, recebidos {len(paid)}"
+          keys = [book["fileKey"] for book in paid]
+          assert len(set(keys)) == 30, "Há nomes de PDF repetidos no lote"
+          paths = []
+          for book in paid:
+            assert book["fileKey"] in covers, f"PDF sem capa no manifesto: {book['fileKey']}"
+            cover = covers[book["fileKey"]]
+            local = os.path.join("frontend/public", cover.lstrip("/"))
+            assert os.path.isfile(local), f"Ficheiro de capa ausente: {local}"
+            paths.append((book["title"], cover))
+
+          def check(item):
+            title, cover = item
+            url = "https://biblioteca-estatica.onrender.com" + cover
+            request = urllib.request.Request(url, method="GET")
+            with urllib.request.urlopen(request, timeout=30) as response:
+              assert response.status == 200, f"{title}: HTTP {response.status}"
+              assert response.headers.get_content_type() == "image/webp", f"{title}: MIME inesperado"
+              assert int(response.headers.get("Content-Length", "1")) > 1000, f"{title}: capa vazia"
+            return title
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+            checked = list(pool.map(check, paths))
+          print(f"Capas verificadas: {len(checked)}/30, todas publicadas e com MIME image/webp.")
+          PY
