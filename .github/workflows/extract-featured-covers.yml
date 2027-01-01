@@ -129,4 +129,5 @@ jobs:
             exit 0
           fi
           git commit -m "assets: extrair capas de todos os PDFs e publicar amostras gratuitas"
+          git pull --rebase origin main
           git push origin HEAD:main
