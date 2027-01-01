@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getBackendBooks, getBackendUser } from "@/lib/backend-api";
 import { BUNDLE_PRICE_MZN } from "@/lib/product";
 import { BrandMark } from "@/components/brand-mark";
+import { AdcashDisplaySquare } from "@/components/adcash";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function HomePage() {
         </div></div>
       </section>
 
+      <AdcashDisplaySquare />
       <section className="home-free-section">
         <div className="section-heading">
           <div><h2>2 PDFs grátis</h2><p>Escolhe um livro e entra ou cria a tua conta para descarregar.</p></div>
