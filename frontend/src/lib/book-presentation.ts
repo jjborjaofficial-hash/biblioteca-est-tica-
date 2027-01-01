@@ -2,6 +2,7 @@ export type BookPresentation = {
   title: string;
   coverUrl: string;
   downloadUrl?: string;
+  downloadFileName?: string;
 };
 
 export const BOOK_PRESENTATION: Record<string, BookPresentation> = {
@@ -41,12 +42,14 @@ export const FREE_SAMPLE_BOOKS = [
     title: BOOK_PRESENTATION["gratuito-01"].title,
     coverUrl: BOOK_PRESENTATION["gratuito-01"].coverUrl,
     downloadUrl: BOOK_PRESENTATION["gratuito-01"].downloadUrl!,
+    downloadFileName: "pai-rico-pai-pobre.pdf",
   },
   {
     slug: "gratuito-02",
     title: BOOK_PRESENTATION["gratuito-02"].title,
     coverUrl: BOOK_PRESENTATION["gratuito-02"].coverUrl,
     downloadUrl: BOOK_PRESENTATION["gratuito-02"].downloadUrl!,
+    downloadFileName: "o-homem-mais-rico-da-babilonia.pdf",
   },
 ];
 
